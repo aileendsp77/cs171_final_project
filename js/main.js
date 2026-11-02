@@ -755,19 +755,21 @@
   // Each .step[data-step] activates its scene step as it reaches the middle of the viewport.
   // Falls back gracefully: with no IntersectionObserver the chart stays in its fullest state.
   function initScrolly(sceneEl, onStep) {
-    if (!sceneEl || !("IntersectionObserver" in window)) return;
-    const steps = [...sceneEl.querySelectorAll(".step")];
-    if (!steps.length) return;
-    let cur = -1;
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        steps.forEach(s => s.classList.toggle("is-active", s === e.target));
-        const n = +e.target.dataset.step;
-        if (n !== cur) { cur = n; onStep(n); }
-      });
-    }, { rootMargin: "-45% 0px -45% 0px", threshold: 0 });
-    steps.forEach(s => io.observe(s));
+    if (!sceneEl) return;
+    const steps = [...sceneEl.querySelectorAll('.step')];
+    const controls = document.getElementById('story-controls');
+    if (!controls || !steps.length) return;
+    function activate(n) {
+      steps.forEach((s,i) => { s.hidden = i !== n; s.classList.toggle('is-active',i === n); });
+      [...controls.children].forEach((b,i) => b.setAttribute('aria-pressed',String(i === n)));
+      onStep(n);
+    }
+    steps.forEach((s,i) => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.textContent = (i+1)+'. '+s.querySelector('.step-kicker').textContent;
+      button.addEventListener('click',() => activate(i)); controls.append(button);
+    });
+    activate(0);
   }
 
   /* ---------- boot ---------- */

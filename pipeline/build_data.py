@@ -268,6 +268,20 @@ stl["change_vs_feb2020_pct"] = (stl.index_latest - 100).round(2)
 stl[["abbr", "name", "fips", "index_latest", "change_vs_feb2020_pct"]].sort_values(
     "index_latest", ascending=False).to_csv(OUT / "state_latest.csv", index=False)
 
+# Weekly state time series on the SAME sampled dates as the sector series, so the
+# map's date slider and the national benchmark line share one x-axis. Feb 2020 = 100.
+st_wide = st.pivot(index="date", columns="state", values="indeed_job_postings_index")
+st_ts = st_wide.loc[st_wide.index.intersection(ts.index)].round(2)
+st_ts.index.name = "date"
+st_ts.columns.name = None
+check("Indeed state weekly: shares the sector series' sample dates", list(st_ts.index) == list(ts.index))
+check("Indeed state weekly: baseline day equals 100", (st_ts.loc["2020-02-01"] == 100).all())
+st_ts_long = st_ts.reset_index().melt(id_vars="date", var_name="abbr", value_name="postings_index")
+st_ts_long["abbr"] = st_ts_long.abbr.str.upper()
+check("Indeed state weekly: 50 states + DC each present", st_ts_long.abbr.nunique() == 51)
+st_ts_long["date"] = st_ts_long.date.dt.strftime("%Y-%m-%d")
+st_ts_long.to_csv(OUT / "state_timeseries_weekly.csv", index=False)
+
 # ---------------------------------------------------------------------------
 # 4. Crosswalk, KPIs, metadata, and a JS bundle for file:// use
 # ---------------------------------------------------------------------------
@@ -296,6 +310,8 @@ bundle = {
     "sectors": json.loads(sec.to_json(orient="records")),
     "timeseries": ts_long.to_dict(orient="records"),
     "states": json.loads(stl[["abbr", "name", "fips", "index_latest", "change_vs_feb2020_pct"]].to_json(orient="records")),
+    "state_timeseries": st_ts_long.to_dict(orient="records"),
+    "us_topo": json.loads((RAW / "us-states-10m.json").read_text()),
     "crosswalk": CROSSWALK,
     "meta": meta,
 }
@@ -307,6 +323,6 @@ report["notes"] += [
     "Major-to-sector crosswalk is an editorial judgment, not measured data.",
 ]
 report["row_counts"] = {"majors": len(m), "sectors": len(sec), "timeseries_rows": len(ts_long),
-                        "states": len(stl)}
+                        "states": len(stl), "state_timeseries_rows": len(st_ts_long)}
 (OUT / "data_quality_report.json").write_text(json.dumps(report, indent=1))
 print("\nWrote:", *sorted(p.name for p in OUT.iterdir()), sep="\n  ")

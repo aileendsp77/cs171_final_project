@@ -64,21 +64,25 @@
   async function loadData() {
     let D;
     try {
-      const [majors, sectors, ts, states, crosswalk, meta] = await Promise.all([
+      const [majors, sectors, ts, states, stateTs, crosswalk, meta, usTopo] = await Promise.all([
         d3.csv("data/processed/majors.csv", d3.autoType),
         d3.csv("data/processed/sector_latest.csv", d3.autoType),
         d3.csv("data/processed/sector_timeseries_weekly.csv", d3.autoType),
         d3.csv("data/processed/state_latest.csv", d3.autoType),
+        d3.csv("data/processed/state_timeseries_weekly.csv", d3.autoType),
         d3.json("data/processed/major_sector_crosswalk.json"),
-        d3.json("data/processed/meta.json")
+        d3.json("data/processed/meta.json"),
+        d3.json("data/raw/us-states-10m.json")
       ]);
-      D = { majors, sectors, ts, states, crosswalk, meta };
+      D = { majors, sectors, ts, states, stateTs, crosswalk, meta, usTopo };
     } catch (err) {
       await loadScript("data/processed/data_bundle.js");
       const b = window.__CS171_DATA;
-      D = { majors: b.majors, sectors: b.sectors, ts: b.timeseries, states: b.states, crosswalk: b.crosswalk, meta: b.meta };
+      D = { majors: b.majors, sectors: b.sectors, ts: b.timeseries, states: b.states, stateTs: b.state_timeseries, crosswalk: b.crosswalk, meta: b.meta, usTopo: b.us_topo };
     }
     D.ts.forEach(r => { if (!(r.date instanceof Date)) r.date = new Date(r.date + "T00:00:00Z"); });
+    D.stateTs.forEach(r => { if (!(r.date instanceof Date)) r.date = new Date(r.date + "T00:00:00Z"); });
+    D.states.forEach(s => { s.fips = String(s.fips).padStart(2, "0"); });  // autoType strips leading zeros
     D.sectors.forEach(r => { r.example_titles = r.example_titles || ""; });
     return D;
   }
@@ -257,7 +261,7 @@
         .classed("is-dim", d => state.isolate && state.isolate !== d)
         .attr("aria-pressed", d => String(state.isolate === d));
 
-      d3.selectAll(".seg-btn").classed("is-on", function () { return this.dataset.x === state.xMode; })
+      d3.selectAll("#fit .seg-btn").classed("is-on", function () { return this.dataset.x === state.xMode; })
         .attr("aria-pressed", function () { return String(this.dataset.x === state.xMode); });
 
       // reading under the chart
@@ -265,12 +269,12 @@
       const rUnemp = pearson(majors.map(d => d.wage_early_career), majors.map(d => d.unemployment_rate));
       const ce = byName.get("Computer Engineering"), cs = byName.get("Computer Science");
       d3.select("#fit-reading").text(state.xMode === "under"
-        ? `Higher-paying majors tend to have better degree fit: across the ${majors.length} majors, early-career pay and underemployment move in opposite directions (correlation ${rUnder.toFixed(2).replace("-", "−")}).`
-        : `Switch to unemployment and the pattern mostly disappears (correlation ${rUnemp.toFixed(2)}). Computer engineering (${fmt1(ce.unemployment_rate)}%) and computer science (${fmt1(cs.unemployment_rate)}%) pay well but sit above the ${fmt1(overall.unemployment_rate)}% average for all majors.`);
+        ? `Higher pay tends to come with better degree fit: across the ${majors.length} majors, early-career wages and underemployment move in opposite directions (correlation ${rUnder.toFixed(2).replace("-", "−")}).`
+        : `On unemployment, that relationship largely disappears (correlation ${rUnemp.toFixed(2)}). Computer engineering (${fmt1(ce.unemployment_rate)}%) and computer science (${fmt1(cs.unemployment_rate)}%) pay well yet sit above the ${fmt1(overall.unemployment_rate)}% all-major average.`);
     }
 
     // controls
-    d3.selectAll(".seg-btn").on("click", function () { state.xMode = this.dataset.x; render(true); });
+    d3.selectAll("#fit .seg-btn").on("click", function () { state.xMode = this.dataset.x; render(true); });
     const select = d3.select("#major-select");
     select.selectAll("option.m").data([...majors].sort((a, b) => d3.ascending(a.major, b.major)).map(d => d.major))
       .join("option").attr("class", "m").attr("value", d => d).text(d => d);
@@ -282,7 +286,7 @@
     // lead paragraph (computed from the data so the text can never drift from the chart)
     const n = byName.get("Nursing"), cj = byName.get("Criminal Justice");
     d3.select("#fit-lead").text(
-      `${fmt1(cj.underemployment_rate - n.underemployment_rate)} percentage points separate the share of recent graduates in jobs that do not require a degree in criminal justice (${fmt1(cj.underemployment_rate)}%) and nursing (${fmt1(n.underemployment_rate)}%). The average across all majors is ${fmt1(overall.underemployment_rate)}%, so one number hides a lot.`);
+      `Among criminal-justice graduates, ${fmt1(cj.underemployment_rate)}% work in jobs that do not require a degree; among nursing graduates, ${fmt1(n.underemployment_rate)}% do — a gap of ${fmt1(cj.underemployment_rate - n.underemployment_rate)} percentage points. The all-major average, ${fmt1(overall.underemployment_rate)}%, sits between them and conceals that range.`);
 
     return { render, byName, toggleMajor };
   }
@@ -314,41 +318,13 @@
       sectorToMajors.get(s).push(mj);
     }));
 
-    /* bars */
-    const bsvg = d3.select("#bars-svg");
-    const rowH = 17, bm = { t: 34, r: 14, b: 30, l: 176 };
-    const BW = 520, BH = bm.t + sectors.length * rowH + bm.b;
-    const biw = BW - bm.l - bm.r;
-    bsvg.attr("viewBox", `0 0 ${BW} ${BH}`);
-    const bg = bsvg.append("g").attr("transform", `translate(${bm.l},${bm.t})`);
-    const minC = d3.min(sectors, d => d.change_vs_feb2020_pct), maxC = d3.max(sectors, d => d.change_vs_feb2020_pct);
-    const bx = d3.scaleLinear().domain([Math.floor((minC - 22) / 10) * 10, Math.ceil((maxC + 14) / 10) * 10]).range([0, biw]);
-    const by = d3.scaleBand().domain(sectors.map(d => d.sector)).range([0, sectors.length * rowH]).padding(0.2);
+    const UP = "#14808c", DOWN = "#a8502b", NEUTRAL = "#9fb0bd";
+    const topSec = sectors[0], botSec = sectors[sectors.length - 1];
+    const upN = sectors.filter(d => d.change_vs_feb2020_pct > 0).length;
+    const downN = sectors.length - upN;
 
-    bg.append("g").attr("class", "grid").call(d3.axisTop(bx).ticks(5).tickSize(-sectors.length * rowH).tickFormat(""))
-      .call(s => s.select(".domain").remove());
-    bg.append("g").attr("class", "axis").attr("transform", `translate(0,${sectors.length * rowH})`)
-      .call(d3.axisBottom(bx).ticks(5).tickFormat(d => (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d) + "%"));
-    bg.append("line").attr("x1", bx(0)).attr("x2", bx(0)).attr("y1", -4).attr("y2", sectors.length * rowH).attr("stroke", "#46525e").attr("stroke-width", 1.2);
-    bg.append("line").attr("class", "ref-line").attr("x1", bx(agg.change_vs_feb2020_pct)).attr("x2", bx(agg.change_vs_feb2020_pct)).attr("y1", -4).attr("y2", sectors.length * rowH);
-    bg.append("text").attr("class", "ref-text").attr("x", bx(agg.change_vs_feb2020_pct) + 5).attr("y", -10).attr("text-anchor", "start")
-      .text(`All U.S. postings ${signed1(agg.change_vs_feb2020_pct)}%`);
-
-    const rows = bg.selectAll("g.bar-row").data(sectors, d => d.sector).join("g").attr("class", "bar-row")
-      .attr("transform", d => `translate(0,${by(d.sector)})`)
-      .attr("tabindex", 0).attr("role", "button").style("cursor", "pointer");
-    rows.append("rect").attr("class", "bar-bg").attr("x", -bm.l).attr("width", BW).attr("y", -2).attr("height", by.bandwidth() + 4).attr("fill", "transparent");
-    rows.append("rect").attr("class", "bar")
-      .attr("x", d => bx(Math.min(0, d.change_vs_feb2020_pct)))
-      .attr("width", d => Math.abs(bx(d.change_vs_feb2020_pct) - bx(0)))
-      .attr("height", by.bandwidth())
-      .attr("fill", d => d.change_vs_feb2020_pct >= 0 ? "#14808c" : "#a8502b");
-    rows.append("text").attr("class", "bar-label").attr("x", -22).attr("y", by.bandwidth() / 2).attr("dy", "0.35em").attr("text-anchor", "end").text(d => d.sector);
-    rows.append("circle").attr("class", "bar-dot").attr("cx", -11).attr("cy", by.bandwidth() / 2).attr("r", 4.5).attr("fill", "none");
-    rows.append("text").attr("class", "bar-val").attr("y", by.bandwidth() / 2).attr("dy", "0.35em")
-      .attr("x", d => d.change_vs_feb2020_pct >= 0 ? bx(d.change_vs_feb2020_pct) + 4 : bx(d.change_vs_feb2020_pct) - 4)
-      .attr("text-anchor", d => d.change_vs_feb2020_pct >= 0 ? "start" : "end")
-      .text(d => (d.change_vs_feb2020_pct >= 0 ? "+" : "−") + Math.abs(d.change_vs_feb2020_pct).toFixed(0) + "%");
+    // how far through the annotation the reader has scrolled
+    let stage = 3;          // 0 plain · 1 up/down split · 2 benchmark · 3 spotlight extremes
 
     function sectorTip(d) {
       const links = sectorToMajors.get(d.sector) || [];
@@ -357,18 +333,80 @@
         `<span>Past year: ${signed1(d.change_past_year_pct)}%</span>` +
         (d.example_titles ? `<span>Example titles: ${esc(d.example_titles)}</span>` : "") +
         (links.length ? `<span>Linked majors: ${esc(links.slice(0, 6).join(", "))}${links.length > 6 ? "…" : ""}</span>` : "") +
-        `<span style="margin-top:4px">${state.pickedSectors.includes(d.sector) ? "Click to stop following" : "Click to follow in the line chart"}</span>`;
+        `<span style="margin-top:4px">${state.pickedSectors.includes(d.sector) ? "Click to stop following" : "Click to follow over time"}</span>`;
     }
     function togglePick(s) {
       const i = state.pickedSectors.indexOf(s);
       if (i >= 0) state.pickedSectors.splice(i, 1); else state.pickedSectors.push(s);
       onChange();
     }
-    rows.on("mousemove", (e, d) => showTip(sectorTip(d), e)).on("mouseleave", hideTip)
-      .on("focus", (e, d) => { const b = e.target.getBoundingClientRect(); showTip(sectorTip(d), { clientX: b.right, clientY: b.top }); })
+
+    /* distribution (beeswarm) */
+    const ssvg = d3.select("#swarm-svg");
+    const SW = 580, SH = 440, sm = { t: 56, r: 30, b: 48, l: 30 };
+    const siw = SW - sm.l - sm.r, sih = SH - sm.t - sm.b;
+    ssvg.attr("viewBox", `0 0 ${SW} ${SH}`);
+    const sg = ssvg.append("g").attr("transform", `translate(${sm.l},${sm.t})`);
+    const sx = d3.scaleLinear()
+      .domain([Math.floor((d3.min(sectors, d => d.change_vs_feb2020_pct) - 6) / 10) * 10,
+               Math.ceil((d3.max(sectors, d => d.change_vs_feb2020_pct) + 6) / 10) * 10])
+      .range([0, siw]);
+    sg.append("g").attr("class", "grid").attr("transform", `translate(0,${sih})`)
+      .call(d3.axisBottom(sx).ticks(7).tickSize(-sih).tickFormat("")).call(s => s.select(".domain").remove());
+    sg.append("g").attr("class", "axis").attr("transform", `translate(0,${sih})`)
+      .call(d3.axisBottom(sx).ticks(7).tickFormat(d => (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d) + "%"));
+    sg.append("text").attr("class", "axis-title").attr("x", siw / 2).attr("y", sih + 40).attr("text-anchor", "middle")
+      .text("Change in postings since February 2020");
+    const zeroLine = sg.append("line").attr("class", "zero-line").attr("x1", sx(0)).attr("x2", sx(0)).attr("y1", -6).attr("y2", sih).attr("stroke", "#46525e");
+    const benchG = sg.append("g");
+    benchG.append("line").attr("class", "ref-line").attr("x1", sx(agg.change_vs_feb2020_pct)).attr("x2", sx(agg.change_vs_feb2020_pct)).attr("y1", -6).attr("y2", sih);
+    benchG.append("text").attr("class", "ref-text").attr("x", sx(agg.change_vs_feb2020_pct)).attr("y", -14).attr("text-anchor", "middle")
+      .text(`All U.S. ${signed1(agg.change_vs_feb2020_pct)}%`);
+    const dnLbl = sg.append("text").attr("class", "swarm-count down").attr("x", 0).attr("y", -32).attr("text-anchor", "start");
+    const upLbl = sg.append("text").attr("class", "swarm-count up").attr("x", siw).attr("y", -32).attr("text-anchor", "end");
+
+    // settle dot positions once with a short synchronous force run, then read x/y
+    const R = 6;
+    const nodes = sectors.map(d => ({ sec: d, x0: sx(d.change_vs_feb2020_pct) }));
+    const sim = d3.forceSimulation(nodes)
+      .force("x", d3.forceX(d => d.x0).strength(1))
+      .force("y", d3.forceY(sih / 2).strength(0.045))
+      .force("collide", d3.forceCollide(R + 1.1))
+      .stop();
+    for (let i = 0; i < 220; i++) sim.tick();
+    nodes.forEach(n => { n.y = Math.max(R, Math.min(sih - R, n.y)); });
+
+    const dotG = sg.append("g");
+    const spotG = sg.append("g");
+    const dots = dotG.selectAll("circle").data(nodes, d => d.sec.sector).join("circle")
+      .attr("cx", d => d.x).attr("cy", d => d.y).attr("r", R)
+      .attr("tabindex", 0).attr("role", "button").style("cursor", "pointer")
+      .attr("aria-label", d => `${d.sec.sector}, ${signed1(d.sec.change_vs_feb2020_pct)} percent since February 2020`)
+      .on("mousemove", (e, d) => showTip(sectorTip(d.sec), e)).on("mouseleave", hideTip)
+      .on("focus", (e, d) => { const b = e.target.getBoundingClientRect(); showTip(sectorTip(d.sec), { clientX: b.right, clientY: b.top }); })
       .on("blur", hideTip)
-      .on("click", (e, d) => togglePick(d.sector))
-      .on("keydown", (e, d) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePick(d.sector); } });
+      .on("click", (e, d) => togglePick(d.sec.sector))
+      .on("keydown", (e, d) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePick(d.sec.sector); } });
+
+    function renderSwarm() {
+      const spotlight = stage >= 3;
+      const isSpot = d => d.sec === topSec || d.sec === botSec;
+      dots.attr("fill", d => stage < 1 ? NEUTRAL : (d.sec.change_vs_feb2020_pct >= 0 ? UP : DOWN))
+        .attr("stroke", d => state.pickedSectors.includes(d.sec.sector) ? "#111" : "#fff")
+        .attr("stroke-width", d => state.pickedSectors.includes(d.sec.sector) ? 2.2 : 1)
+        .attr("r", d => spotlight && isSpot(d) ? 9 : R)
+        .style("opacity", d => spotlight && !isSpot(d) && !state.pickedSectors.includes(d.sec.sector) ? 0.22 : 0.9);
+      zeroLine.style("opacity", stage >= 1 ? 1 : 0.25);
+      benchG.style("opacity", stage >= 2 ? 1 : 0);
+      dnLbl.style("opacity", stage >= 1 ? 1 : 0).text(`← ${downN} with fewer`);
+      upLbl.style("opacity", stage >= 1 ? 1 : 0).text(`${upN} with more →`);
+      const spot = spotlight ? [topSec, botSec] : [];
+      spotG.selectAll("text").data(spot, d => d.sector).join("text").attr("class", "spot-label")
+        .attr("x", d => nodes.find(n => n.sec === d).x)
+        .attr("y", d => nodes.find(n => n.sec === d).y - 14)
+        .attr("text-anchor", d => d === topSec ? "end" : "start")
+        .text(d => `${shorten(d.sector)} ${signed0(d.change_vs_feb2020_pct)}%`);
+    }
 
     /* lines */
     const lsvg = d3.select("#line-svg");
@@ -440,8 +478,8 @@
       a.select("text").attr("y", d => d.dy).attr("text-anchor", d => d.anchor).attr("dx", d => d.anchor === "start" ? 6 : 0).text(d => d.t);
 
       d3.select("#line-note").text(
-        names.length === 0 ? "Click a bar or shortlist a major to add occupation sectors to this chart." :
-        overflow ? `Showing the first ${MAX_LINES} sectors; ${overflow} more not shown. Click a bar to remove one.` : "");
+        names.length === 0 ? "Click a dot in the distribution, or shortlist a major, to add occupation sectors here." :
+        overflow ? `Showing the first ${MAX_LINES} sectors; ${overflow} more not shown. Click a dot to remove one.` : "");
       return { names };
     }
     function shorten(s) {
@@ -452,30 +490,38 @@
     }
 
     function render() {
-      const { names, linked } = renderLines();
-      const on = new Set(names);
-      rows.attr("aria-pressed", d => String(state.pickedSectors.includes(d.sector)))
-        .attr("aria-label", d => `${d.sector}, ${signed1(d.change_vs_feb2020_pct)} percent since February 2020`);
-      rows.select(".bar").attr("stroke", d => on.has(d.sector) ? colorOf(d.sector) : "none").attr("stroke-width", 2.5);
-      rows.select(".bar-dot").attr("fill", d => on.has(d.sector) ? colorOf(d.sector) : "none")
-        .attr("stroke", d => state.pickedSectors.includes(d.sector) ? "#111" : "none").attr("stroke-width", 1.5);
-      rows.select(".bar-label").style("font-weight", d => on.has(d.sector) ? 700 : 400);
+      renderSwarm();
+      renderLines();
     }
 
-    d3.select("#include-linked").on("change", function () { state.includeLinked = this.checked; onChange(); });
+    /* which layer is shown is driven entirely by scroll position */
+    function setView(v) {
+      d3.select("#dist-layer").attr("hidden", v === "dist" ? null : true);
+      d3.select("#time-layer").attr("hidden", v === "time" ? null : true);
+    }
+
+    // scroll steps 0-3 walk the distribution; 4-5 switch to the trajectories
+    function step(n) {
+      if (n <= 3) { stage = n; setView("dist"); }
+      else { stage = 3; setView("time"); }
+      if (n === 4 && !state.pickedSectors.length) state.pickedSectors = [topSec.sector, botSec.sector];
+      render();
+    }
+
+    // linked sectors always appear in the over-time view (the old opt-in checkbox was removed)
     d3.select("#clear-sectors").on("click", () => { state.pickedSectors = []; onChange(); });
 
-    /* computed copy */
-    const up = sectors.filter(d => d.change_vs_feb2020_pct > 0).length, down = sectors.length - up;
-    const top = sectors[0], bottom = sectors[sectors.length - 1];
+    /* computed copy — text is derived from the data so it can never drift from the chart */
     d3.select("#demand-lead").text(
-      `Compared with February 2020, ${up} of ${sectors.length} occupation sectors have more postings on Indeed and ${down} have fewer. ${top.sector} is highest (${signed0(top.change_vs_feb2020_pct)}%) and ${bottom.sector} is lowest (${signed0(bottom.change_vs_feb2020_pct)}%). All U.S. postings are ${signed1(agg.change_vs_feb2020_pct)}%.`);
-    const sw = bySector.get("Software Development");
-    d3.select("#rebound-text").html(
-      `Software development postings are ${sw.change_past_year_pct >= 0 ? "up" : "down"} ${fmt0(Math.abs(sw.change_past_year_pct))}% from a year ago but still ${fmt0(Math.abs(sw.change_vs_feb2020_pct))}% ${sw.change_vs_feb2020_pct < 0 ? "below" : "above"} February 2020. Indeed Hiring Lab found that <strong>${D.meta.senior_share_software_growth_pct}%</strong> of the net increase in software postings between May 2025 and May 2026 came from senior roles, so a sector rebound may not help every new graduate.`);
-    d3.select("#senior-num").text(D.meta.senior_share_software_growth_pct + "%");
+      `Compared with February 2020, ${upN} of ${sectors.length} occupation sectors have more postings on Indeed and ${downN} have fewer. ${topSec.sector} is highest (${signed0(topSec.change_vs_feb2020_pct)}%) and ${botSec.sector} is lowest (${signed0(botSec.change_vs_feb2020_pct)}%). All U.S. postings are ${signed1(agg.change_vs_feb2020_pct)}%.`);
+    d3.select("#step-split").text(
+      `${upN} of the ${sectors.length} sectors are posting more jobs than before the pandemic; ${downN} are posting fewer — a near-even split that averages away who gained and who lost.`);
+    d3.select("#step-bench").text(
+      `Taken together, postings are up just ${signed1(agg.change_vs_feb2020_pct)}% — the dashed line. But that national figure is close to a fiction: almost no sector actually sits near it.`);
+    d3.select("#step-extremes").text(
+      `At the extremes the split is stark. ${topSec.sector} has posted ${fmt0(topSec.change_vs_feb2020_pct)}% more jobs than before the pandemic; ${botSec.sector}, ${fmt0(Math.abs(botSec.change_vs_feb2020_pct))}% fewer — ${fmt0(topSec.change_vs_feb2020_pct - botSec.change_vs_feb2020_pct)} points apart, within the same economy.`);
 
-    return { render, sectorToMajors, bySector, colorOf, activeLines };
+    return { render, step, bySector, colorOf };
   }
 
   /* =====================================================================
@@ -483,39 +529,245 @@
    * ===================================================================== */
   function initShortlist(D, fit, demand) {
     const overall = D.meta.nyfed_overall;
-    const body = d3.select("#shortlist-body");
+    const cards = d3.select("#shortlist-cards");
 
-    function delta(v, ref, unit, lowerIsBetter) {
-      const d = v - ref;
-      const cls = lowerIsBetter ? (d <= 0 ? "good" : "bad") : (d >= 0 ? "good" : "bad");
-      const word = unit === "pts" ? `${signed1(d)} pts vs all majors` : `${d >= 0 ? "+" : "−"}${money(Math.abs(d))} vs all majors`;
-      return `<span class="delta ${cls}">${word}</span>`;
+    // per-metric scales so every bar is comparable within its column
+    const maxUnder = d3.max(D.majors, m => Math.abs(m.underemployment_rate - overall.underemployment_rate)) || 1;
+    const maxUnemp = d3.max(D.majors, m => Math.abs(m.unemployment_rate - overall.unemployment_rate)) || 1;
+    const maxWage = d3.max(D.majors, m => Math.abs(m.wage_early_career - overall.wage_early_career)) || 1;
+    const maxSecChg = d3.max(D.sectors.filter(s => s.sector !== AGG), s => Math.abs(s.change_vs_feb2020_pct)) || 1;
+
+    // a centred deviation bar: good values grow right (teal), bad grow left (rust)
+    function devBar(value, max, good) {
+      const pct = Math.min(1, Math.abs(value) / max) * 50;
+      const side = good ? `left:50%` : `right:50%`;
+      return `<span class="dbar"><span class="dbar-fill ${good ? "good" : "bad"}" style="${side};width:${pct}%"></span></span>`;
+    }
+
+    function stat(label, valueStr, delta, max, lowerIsBetter) {
+      const good = lowerIsBetter ? delta <= 0 : delta >= 0;
+      const dtxt = max === maxWage
+        ? `${delta >= 0 ? "+" : "−"}${money(Math.abs(delta))} vs avg`
+        : `${signed1(delta)} pts vs avg`;
+      return `<div class="sl-stat">` +
+        `<div class="sl-stat-top"><span class="sl-k">${label}</span><span class="sl-val">${valueStr}</span></div>` +
+        devBar(delta, max, good) +
+        `<span class="delta ${good ? "good" : "bad"}">${dtxt}</span></div>`;
+    }
+
+    function cardHtml(d) {
+      const links = D.crosswalk[d.major] || [];
+      const secs = links.length
+        ? links.map(s => {
+            const r = demand.bySector.get(s);
+            const up = r.change_vs_feb2020_pct >= 0;
+            return `<li class="sec"><span class="sec-name">${esc(s)}</span>` +
+              devBar(r.change_vs_feb2020_pct, maxSecChg, up) +
+              `<span class="sec-val ${up ? "good" : "bad"}">${signed0(r.change_vs_feb2020_pct)}%<small> · ${signed0(r.change_past_year_pct)}% yr</small></span></li>`;
+          }).join("")
+        : `<li class="sec none">No close occupation sector in Indeed’s list.</li>`;
+      return `<header class="sl-head">` +
+        `<div class="sl-id"><h4 class="sl-major">${esc(d.major)}</h4>` +
+        `<span class="sl-field"><i style="background:${FIELD_COLORS[d.field_group]}"></i>${esc(d.field_group)}</span></div>` +
+        `<button type="button" class="rm" data-major="${esc(d.major)}" aria-label="Remove ${esc(d.major)} from shortlist">Remove</button></header>` +
+        `<div class="sl-stats">` +
+        stat("Underemployed", fmt1(d.underemployment_rate) + "%", d.underemployment_rate - overall.underemployment_rate, maxUnder, true) +
+        stat("Unemployed", fmt1(d.unemployment_rate) + "%", d.unemployment_rate - overall.unemployment_rate, maxUnemp, true) +
+        stat("Early pay", money(d.wage_early_career), d.wage_early_career - overall.wage_early_career, maxWage, false) +
+        `</div>` +
+        `<div class="sl-sectors"><h5>Linked occupation sectors <span class="sl-sub">vs Feb 2020 · past year</span></h5><ul>${secs}</ul></div>`;
     }
 
     function render() {
       const list = [...state.majors].map(n => fit.byName.get(n)).filter(Boolean);
       d3.select("#shortlist-empty").attr("hidden", list.length ? true : null);
-      d3.select("#shortlist-table").style("display", list.length ? null : "none");
-      const rows = body.selectAll("tr").data(list, d => d.major).join("tr");
-      rows.html(d => {
-        const links = D.crosswalk[d.major] || [];
-        const secs = links.length
-          ? links.map(s => {
-              const r = demand.bySector.get(s);
-              return `<span class="sector-line"><b>${esc(s)}</b>: ${signed0(r.change_vs_feb2020_pct)}% vs Feb 2020, ${signed0(r.change_past_year_pct)}% past year</span>`;
-            }).join("")
-          : `<span class="delta">No close occupation sector in Indeed’s list.</span>`;
-        return `<th scope="row">${esc(d.major)}<span class="delta">${esc(d.field_group)}</span></th>` +
-          `<td>${fmt1(d.underemployment_rate)}%${delta(d.underemployment_rate, overall.underemployment_rate, "pts", true)}</td>` +
-          `<td>${fmt1(d.unemployment_rate)}%${delta(d.unemployment_rate, overall.unemployment_rate, "pts", true)}</td>` +
-          `<td>${money(d.wage_early_career)}${delta(d.wage_early_career, overall.wage_early_career, "usd", false)}</td>` +
-          `<td>${secs}</td>` +
-          `<td><button type="button" class="rm" data-major="${esc(d.major)}" aria-label="Remove ${esc(d.major)} from shortlist">Remove</button></td>`;
-      });
-      rows.selectAll("button.rm").on("click", function () { state.majors.delete(this.dataset.major); updateAll(); });
+      cards.style("display", list.length ? null : "none");
+      const sel = cards.selectAll("article.sl-card").data(list, d => d.major).join("article").attr("class", "sl-card");
+      sel.html(cardHtml);
+      sel.selectAll("button.rm").on("click", function () { state.majors.delete(this.dataset.major); updateAll(); });
     }
     d3.select("#clear-majors").on("click", () => { state.majors.clear(); updateAll(); });
     return { render };
+  }
+
+  /* =====================================================================
+   * VIEW 4 · State map (choropleth + date slider + linked trend chart)
+   * ===================================================================== */
+  function initMap(D) {
+    const svg = d3.select("#map-svg");
+    if (!D.usTopo || typeof topojson === "undefined") {
+      d3.select("#map-lead").text("The map needs the U.S. shapes file, which the browser could not load from disk. Open this folder with a local web server (python3 -m http.server) and reload.");
+      return;
+    }
+
+    const statesFC = topojson.feature(D.usTopo, D.usTopo.objects.states);
+    const outline = topojson.mesh(D.usTopo, D.usTopo.objects.states, (a, b) => a === b);
+    const byFips = new Map(D.states.map(d => [d.fips, d]));
+    const byAbbr = new Map(D.states.map(d => [d.abbr, d]));
+
+    // one shared weekly date axis; per-state index values aligned to it
+    const dates = [...new Set(D.stateTs.map(d => +d.date))].sort((a, b) => a - b).map(t => new Date(t));
+    const posOf = new Map(dates.map((d, i) => [+d, i]));
+    const seriesByAbbr = new Map();
+    D.stateTs.forEach(r => {
+      if (!seriesByAbbr.has(r.abbr)) seriesByAbbr.set(r.abbr, new Array(dates.length));
+      seriesByAbbr.get(r.abbr)[posOf.get(+r.date)] = r.postings_index;
+    });
+    // national benchmark reuses the sector series "All US postings" on the same dates
+    const natByDate = new Map(D.ts.filter(d => d.sector === AGG).map(r => [+r.date, r.postings_index]));
+    const national = dates.map(d => natByDate.get(+d));
+
+    // fixed, symmetric diverging scale across every date and state
+    const M = Math.ceil(d3.max(D.stateTs, d => Math.abs(d.postings_index - 100)) / 10) * 10;
+    function color(change) {
+      if (change == null || isNaN(change)) return "#e9eef2";
+      const t = Math.min(1, Math.abs(change) / M);
+      return change >= 0 ? d3.interpolateRgb("#eef3f2", "#14808c")(t) : d3.interpolateRgb("#f4ece9", "#a8502b")(t);
+    }
+    const valueAt = (abbr, i) => { const s = seriesByAbbr.get(abbr); return s ? s[i] : null; };
+
+    let di = dates.length - 1;      // slider position
+    const selected = [];            // ordered abbrs
+    const colorMap = new Map();
+    function assignColors() {
+      [...colorMap.keys()].forEach(k => { if (!selected.includes(k)) colorMap.delete(k); });
+      selected.forEach(a => { if (!colorMap.has(a)) { const used = new Set(colorMap.values()); colorMap.set(a, LINE_COLORS.find(c => !used.has(c)) || LINE_COLORS[0]); } });
+    }
+
+    /* --- choropleth --- */
+    const MW = 960, MH = 600;
+    svg.attr("viewBox", `0 0 ${MW} ${MH}`);
+    const proj = d3.geoAlbersUsa().fitSize([MW, MH], statesFC);
+    const path = d3.geoPath(proj);
+    function stateTip(f) {
+      const s = byFips.get(f.id); if (!s) return "";
+      const idx = valueAt(s.abbr, di), chg = idx != null ? idx - 100 : null;
+      return `<b>${esc(s.name)}</b>` +
+        `<span>Postings index: ${idx != null ? fmt1(idx) : "—"} (Feb 2020 = 100)</span>` +
+        `<span>${chg != null ? signed1(chg) + "% vs Feb 2020" : ""}</span>` +
+        `<span>As of ${dateFmt(dates[di])}</span>` +
+        `<span style="margin-top:4px">${selected.includes(s.abbr) ? "Click to remove" : "Click to pin its trend"}</span>`;
+    }
+    const paths = svg.append("g").selectAll("path").data(statesFC.features, d => d.id).join("path")
+      .attr("class", "state").attr("d", path).style("cursor", "pointer")
+      .on("mousemove", (e, f) => showTip(stateTip(f), e))
+      .on("mouseenter", function () { d3.select(this).raise().classed("hover", true); })
+      .on("mouseleave", function () { hideTip(); d3.select(this).classed("hover", false); })
+      .on("click", (e, f) => { const s = byFips.get(f.id); if (s) toggleState(s.abbr); });
+    svg.append("path").attr("d", path(outline)).attr("class", "state-outline").style("pointer-events", "none");
+
+    function renderMap() {
+      paths.attr("fill", f => { const s = byFips.get(f.id); return color(s ? (() => { const v = valueAt(s.abbr, di); return v != null ? v - 100 : null; })() : null); })
+        .classed("sel", f => { const s = byFips.get(f.id); return s && selected.includes(s.abbr); });
+    }
+
+    /* --- legend --- */
+    d3.select("#map-legend").html(
+      `<div class="leg-scale" style="background:linear-gradient(to right, #a8502b 0%, #eef0ef 50%, #14808c 100%)"></div>` +
+      `<div class="leg-labels"><span>${signed0(-M)}%</span><span>no change</span><span>+${M}%</span></div>`);
+
+    /* --- linked trend chart --- */
+    const tsvg = d3.select("#trend-svg");
+    const TW = 460, TH = 300, tm = { t: 14, r: 92, b: 26, l: 40 };
+    const tiw = TW - tm.l - tm.r, tih = TH - tm.t - tm.b;
+    tsvg.attr("viewBox", `0 0 ${TW} ${TH}`);
+    const tg = tsvg.append("g").attr("transform", `translate(${tm.l},${tm.t})`);
+    const tx = d3.scaleUtc().domain(d3.extent(dates)).range([0, tiw]);
+    const ty = d3.scaleLinear().range([tih, 0]);
+    const tgrid = tg.append("g").attr("class", "grid");
+    tg.append("g").attr("class", "axis").attr("transform", `translate(0,${tih})`)
+      .call(d3.axisBottom(tx).ticks(d3.utcYear.every(1)).tickFormat(d3.utcFormat("%Y")));
+    const tyAxis = tg.append("g").attr("class", "axis");
+    const tbase = tg.append("line").attr("class", "ref-line").attr("x1", 0).attr("x2", tiw);
+    const marker = tg.append("line").attr("class", "date-marker").attr("y1", 0).attr("y2", tih);
+    const tlines = tg.append("g"), tlabels = tg.append("g"), natG = tg.append("g");
+    const tline = d3.line().defined(d => d.v != null).x((d, i) => tx(dates[i])).y(d => ty(d.v));
+    natG.append("path").attr("class", "nat-line");
+
+    function renderTrend() {
+      const has = selected.length > 0;
+      d3.select("#trend-wrap").attr("hidden", has ? null : true);
+      d3.select("#map-empty").attr("hidden", has ? true : null);
+      if (!has) return;
+      const seqs = selected.map(a => seriesByAbbr.get(a).map(v => ({ v })));
+      const all = [...national, ...seqs.flat().map(d => d.v)].filter(v => v != null);
+      ty.domain([Math.floor((d3.min(all) - 6) / 10) * 10, Math.ceil((d3.max(all) + 6) / 10) * 10]);
+      const ticks = ty.ticks(6);
+      tgrid.call(d3.axisLeft(ty).tickValues(ticks).tickSize(-tiw).tickFormat("")).call(s => s.select(".domain").remove());
+      tyAxis.call(d3.axisLeft(ty).tickValues(ticks));
+      tbase.attr("y1", ty(100)).attr("y2", ty(100));
+      marker.attr("x1", tx(dates[di])).attr("x2", tx(dates[di]));
+
+      natG.select(".nat-line").attr("d", tline(national.map(v => ({ v }))));
+      tlines.selectAll("path").data(selected, a => a).join(
+        enter => enter.append("path").attr("class", "trend-line").attr("fill", "none")
+      ).attr("stroke", a => colorMap.get(a)).attr("d", a => tline(seriesByAbbr.get(a).map(v => ({ v }))));
+
+      const ends = selected.map(a => ({ a, y: ty(valueAt(a, dates.length - 1)) })).sort((x, y) => x.y - y.y);
+      for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+      tlabels.selectAll("text").data(ends, d => d.a).join("text").attr("class", "trend-end")
+        .attr("x", tiw + 5).attr("y", d => d.y + 4).attr("fill", d => colorMap.get(d.a)).text(d => d.a);
+    }
+
+    function renderLegendList() {
+      const items = selected.length
+        ? [{ k: "nat", name: "National benchmark", c: AGG_COLOR, chg: national[di] - 100 },
+           ...selected.map(a => ({ k: a, name: byAbbr.get(a).name, c: colorMap.get(a), chg: (valueAt(a, di) ?? 100) - 100 }))]
+        : [];
+      d3.select("#trend-legend").selectAll("li").data(items, d => d.k).join("li")
+        .attr("class", d => d.k === "nat" ? "nat" : null)
+        .html(d => `<span class="dot" style="background:${d.c}"></span><span class="nm">${esc(d.name)}</span><span class="vv">${signed1(d.chg)}%</span>`);
+    }
+
+    function renderAll() { renderMap(); renderTrend(); renderLegendList(); updateSlider(); }
+
+    function toggleState(abbr) {
+      const i = selected.indexOf(abbr);
+      if (i >= 0) selected.splice(i, 1); else selected.push(abbr);
+      assignColors();
+      renderAll();
+    }
+
+    /* --- controls --- */
+    const sel = d3.select("#state-select");
+    sel.selectAll("option.s").data([...D.states].sort((a, b) => d3.ascending(a.name, b.name)))
+      .join("option").attr("class", "s").attr("value", d => d.abbr).text(d => d.name);
+    sel.on("change", function () { const v = this.value; this.value = ""; if (v) toggleState(v); });
+    d3.select("#clear-states").on("click", () => { selected.length = 0; assignColors(); renderAll(); });
+
+    const slider = d3.select("#date-slider").attr("max", dates.length - 1).attr("value", di);
+    function updateSlider() {
+      slider.property("value", di);
+      d3.select("#date-label").text(dateFmt(dates[di]));
+    }
+    slider.on("input", function () { di = +this.value; renderMap(); renderLegendList(); marker.attr("x1", tx(dates[di])).attr("x2", tx(dates[di])); d3.select("#date-label").text(dateFmt(dates[di])); });
+
+    // lead copy, computed from the data
+    const ranked = [...D.states].sort((a, b) => d3.descending(a.change_vs_feb2020_pct, b.change_vs_feb2020_pct));
+    const nat = ranked.length ? national[dates.length - 1] - 100 : 0;
+    d3.select("#map-lead").text(
+      `Postings have recovered unevenly across the country. ${ranked[0].name} leads at ${signed0(ranked[0].change_vs_feb2020_pct)}% against February 2020, while ${ranked[ranked.length - 1].name} trails at ${signed0(ranked[ranked.length - 1].change_vs_feb2020_pct)}%; nationally, postings are ${signed1(nat)}%. Select states to compare their trajectories over time.`);
+
+    renderAll();
+  }
+
+  /* ---------- scrollytelling controller ---------- */
+  // Each .step[data-step] activates its scene step as it reaches the middle of the viewport.
+  // Falls back gracefully: with no IntersectionObserver the chart stays in its fullest state.
+  function initScrolly(sceneEl, onStep) {
+    if (!sceneEl || !("IntersectionObserver" in window)) return;
+    const steps = [...sceneEl.querySelectorAll(".step")];
+    if (!steps.length) return;
+    let cur = -1;
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        steps.forEach(s => s.classList.toggle("is-active", s === e.target));
+        const n = +e.target.dataset.step;
+        if (n !== cur) { cur = n; onStep(n); }
+      });
+    }, { rootMargin: "-45% 0px -45% 0px", threshold: 0 });
+    steps.forEach(s => io.observe(s));
   }
 
   /* ---------- boot ---------- */
@@ -540,6 +792,8 @@
     fitView.render(false);
     demandView.render();
     listView.render();
+    initMap(D);
+    initScrolly(document.getElementById("demand-scene"), n => demandView.step(n));
     window.__ready = true;
   }).catch(err => {
     console.error(err);

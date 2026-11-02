@@ -18,7 +18,7 @@
       <a href="#fit">Degree fit</a>
       <a href="#shortlist">Shortlist</a>
       <a href="#map">Map</a>
-      <a href="#next">In progress</a>
+      <a href="#living">Living costs</a>
       <a href="#data">Data</a>
     </nav>
   </header>
@@ -28,10 +28,10 @@
     <section id="hook" class="hero">
       <div class="wrap">
         <p class="kicker">For college students and recent graduates · CS171 prototype</p>
-        <h1 class="site-title">The Uneven Market for a First Job</h1>
-        <p class="site-dek">What a college degree is worth now depends on far more than whether a graduate can find a job.</p>
+        <h1 class="site-title">Your first job,<br>in an uneven market.</h1>
+        <p class="site-dek">A little field guide to your degree, the hiring market, and where you might go next.</p>
 
-        <h2>There is more than one graduate job market</h2>
+        <div class="starter-kit" aria-label="Explore your first-job starter kit"><a class="kit-item" href="#fit"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 24 32 11l27 13-27 13L5 24Zm11 7v13c10 8 22 8 32 0V31M58 25v22"/></svg><strong>Your degree</strong><span>Compare majors</span></a><a class="kit-item" href="#demand"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="22" width="46" height="31" rx="7"/><path d="M23 22v-9h18v9M9 34c15 10 31 10 46 0M29 33h6v10h-6z"/></svg><strong>The market</strong><span>Explore hiring</span></a><a class="kit-item" href="#living"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 30 25-21 25 21M14 26v29h36V26M27 55V37h12v18"/><path d="M21 29h1M47 14v12"/></svg><strong>Your location</strong><span>Compare price levels</span></a><a class="kit-item" href="#history"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="33" r="23"/><path d="M32 16v18l12 7M21 5h22"/></svg><strong>Your timing</strong><span>See the longer view</span></a><a class="kit-item" href="#shortlist"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="9" width="38" height="48" rx="6"/><path d="M23 9v48M10 19h10M10 32h10M10 45h10M30 22h16M30 32h16M30 42h10"/></svg><strong>Your notebook</strong><span>Build a shortlist</span></a></div><h2>One degree. Many possible paths.</h2>
         <p class="lede">Coverage of the graduate job market usually turns on a single number. But whether a graduate finds work — work that uses the degree, in a field that is hiring, in a place they can live — varies enormously from one person to the next. It begins with the most basic split, the two rates below: holding a job and holding a job that needed a degree are different things, and they cannot be added together.</p>
 
         <div class="hero-stats">
@@ -56,7 +56,7 @@
         <h2>Hiring has rebounded in some fields and stalled in others</h2>
         <p class="lead" id="demand-lead"></p>
 
-        <div class="scene" id="demand-scene">
+        <p class="how">Choose a chapter to update the chart. You can explore at your own pace.</p><div id="story-controls" class="story-controls" role="group" aria-label="Hiring story chapters"></div><div class="scene" id="demand-scene">
           <div class="scene-steps">
             <div class="step" data-step="0">
               <div class="step-card">
@@ -136,8 +136,11 @@
           <div class="chart-box">
             <svg id="fit-svg" role="img" aria-labelledby="fit-title fit-desc"><title id="fit-title">Early-career pay against graduate outcomes for 73 majors</title><desc id="fit-desc">Scatter plot with one dot per major. Vertical position is median early-career wage. Horizontal position is the underemployment rate or the unemployment rate, depending on the selected toggle.</desc></svg>
           </div>
-          <p class="how">Each dot is one of 73 majors; the dashed lines mark the averages across all of them.</p>
-          <p class="reading" id="fit-reading"></p>
+          <p class="how">Each dot is a major. Use the menu to shortlist a major; use the table below to read exact values. Dashed lines show the all-majors benchmark.</p>
+          <p class="reading" id="fit-reading"></p><details class="data-drawer"><summary>Explore all 73 majors as a searchable table</summary>
+<label for="major-search">Search a major</label><input id="major-search" type="search" placeholder="Try computer science or government…">
+<label for="major-sort">Sort by</label><select id="major-sort"><option value="major">Major A–Z</option><option value="wage_early_career">Highest early-career pay</option><option value="underemployment_rate">Lowest underemployment</option><option value="unemployment_rate">Lowest unemployment</option></select>
+<p id="major-count" role="status"></p><div class="table-scroll" tabindex="0" aria-label="Major outcomes table"><table><caption>NY Fed major outcomes · 2024 · rates have different denominators</caption><thead><tr><th scope="col">Major</th><th scope="col">Unemployment</th><th scope="col">Underemployment</th><th scope="col">Early-career pay</th><th scope="col">Mid-career pay</th></tr></thead><tbody id="major-rows"></tbody></table></div></details>
         </div>
         <p class="source">Recent graduates, ages 22–27. Wages are medians for full-time workers with a bachelor’s degree only. 2024 data, released February 2026. Source: Federal Reserve Bank of New York (American Community Survey via IPUMS).</p>
       </div>
@@ -204,26 +207,8 @@
       </div>
     </section>
 
-    <!-- 6. WHAT'S NEXT / PLACEHOLDERS -->
-    <section id="next" class="block alt">
-      <div class="wrap">
-        <h2>Still to build</h2>
-        <p class="lead">Two further views are designed but not yet built.</p>
-        <div class="placeholders">
-          <article class="ph">
-            <div class="ph-box"><span>Chart placeholder</span></div>
-            <h3>Recent graduates versus all workers</h3>
-            <p>The unemployment gap over time. This requires the New York Fed's quarterly series, which is not yet in the dataset.</p>
-          </article>
-          <article class="ph">
-            <div class="ph-box"><span>Chart placeholder</span></div>
-            <h3>How entry-level is entry-level?</h3>
-            <p>The experience demanded in postings labeled entry level. No open dataset with this breakdown has been found.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
+<section id="living" class="block alt"><div class="wrap"><p class="kicker">A place to land</p><h2>The same salary can feel different elsewhere.</h2><p class="lead">Compare a hypothetical salary using state price levels. This is purchasing-power context, not a personal budget or a prediction of your local salary.</p><div class="panel"><label for="salary">Hypothetical annual salary: <strong id="salary-label">$60,000</strong></label><input id="salary" type="range" min="30000" max="120000" step="1000" value="60000"><div id="living-status" role="status"></div><div id="living-results" class="living-results"></div><p class="source">BEA Regional Price Parities, all items. U.S. average = 100. Equivalent purchasing power = hypothetical salary ÷ (RPP / 100). State averages cannot capture a particular household’s costs.</p><a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA source and downloads ↗</a></div></div></section>
+<section id="history" class="block"><div class="wrap"><p class="kicker">Zoom out</p><h2>What kind of market are you graduating into?</h2><p class="lead">Read recent-graduate unemployment over time. These national figures cover all majors together; they cannot show the history of a specific major.</p><div class="panel"><p id="history-status" role="status"></p><div id="history-chart"></div><details class="data-drawer"><summary>Read the historical values</summary><div class="table-scroll" id="history-table"></div></details><a href="https://www.newyorkfed.org/research/college-labor-market">NY Fed source and definitions ↗</a></div></div></section>
     <!-- 7. DATA NOTES -->
     <section id="data" class="block">
       <div class="wrap">
@@ -232,7 +217,7 @@
           <dt>Outcomes by major</dt>
           <dd>New York Fed, <em>The Labor Market for Recent College Graduates</em>, outcomes-by-major table. 73 majors, 2024 data, released February 4, 2026. A single annual snapshot, not a time series. Source file: <code>college-labor-outcomes-by-major-data.csv</code>.</dd>
           <dt>Job postings</dt>
-          <dd>Indeed Hiring Lab Job Postings Index (<code>hiring-lab/job_postings_tracker</code>). Percent change in seasonally adjusted postings since February 1, 2020, seven-day trailing average. Latest observation: <span id="latest-date"></span>. It counts all experience levels, so it is a proxy for entry-level hiring, not a measure of it. Indeed revises history, so numbers can differ from past articles.</dd>
+          <dd>Indeed Hiring Lab Job Postings Index (<code>hiring-lab/job_postings_tracker</code>). Percent change in seasonally adjusted postings since February 1, 2020, seven-day trailing average. Latest observation: <span id="latest-date"></span>. It counts all experience levels, so it provides broader hiring context, not a direct measure of entry-level hiring. Indeed revises history, so numbers can differ from past articles.</dd>
           <dt>Sector links</dt>
           <dd>The link between a major and an occupation sector is our own judgment based on sector names and Indeed’s example job titles. It shows where a graduate might look, not where graduates actually end up.</dd>
           <dt>Headline rates</dt>
@@ -251,5 +236,6 @@
   <script src="lib/d3.min.js"></script>
   <script src="lib/topojson-client.min.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/studio.js"></script>
 </body>
 </html>

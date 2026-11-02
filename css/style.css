@@ -254,3 +254,36 @@ code { font-size: 13px; background: #eaeff3; padding: 1px 5px; border-radius: 4p
   table { table-layout: auto; min-width: 640px; }
   .topbar nav a { padding: 6px 7px; font-size: 13px; }
 }
+
+/* First Job Studio: soft surfaces, readable charts, compact exploration. */
+:root { --page:#fffaf5; --alt:#f4effb; --ink:#302b43; --muted:#625b70; --line:#ded7e8; --navy:#6b46a0; --teal:#28796e; --rust:#ac493c; --focus:#6135b4; --serif: ui-rounded, 'Avenir Next', system-ui, sans-serif; }
+.topbar { background:rgba(255,250,245,.97); }
+.brand { color:#60438b; }
+.topbar nav a:hover { background:#ede4f8; }
+h1,h2 { letter-spacing:-.045em; } h1 { max-width:23ch; }
+.hero { padding:38px 0 30px; } .site-dek { margin-bottom:24px; }
+.block { padding:38px 0; } .panel { border-radius:22px; box-shadow:0 8px 24px #46306208; }
+.starter-kit { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:26px 0 36px; }
+.kit-item { display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:18px 10px;border:1px solid #ded7e8;border-radius:22px;text-decoration:none;color:#46335f;background:#eee5fa;transition:transform .18s; }
+.kit-item:nth-child(2){background:#ffe8de}.kit-item:nth-child(3){background:#e1f0e9}.kit-item:nth-child(4){background:#fff0cc}.kit-item:nth-child(5){background:#f8e1ec}
+.kit-item:hover { transform:translateY(-4px);border-color:#765395; } .kit-item svg { width:64px;height:64px; } .kit-item span {font-size:13px;color:#554861}
+.hero-stats {max-width:none;gap:18px;} .stat {padding:20px;border:1px solid var(--line);border-radius:22px;background:#fff;display:grid;grid-template-columns:1fr 120px;gap:10px;align-items:center;}
+.stat strong {font-size:52px}.stat p {grid-column:1/-1;font-size:15px}.dots {max-width:120px}
+.story-controls {display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;}
+.story-controls button {font:inherit;font-size:13px;padding:10px 13px;border:1px solid #cfc1df;border-radius:99px;background:#fff;color:#443353;cursor:pointer;}
+.story-controls button[aria-pressed=true] {background:#62428b;color:white;border-color:#62428b}
+.scene {display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.5fr);gap:24px;align-items:start;}
+.scene-steps {padding:0}.step,.step:first-child,.step:last-child {min-height:0;display:block;margin:0}.step[hidden]{display:none}
+.step-card {opacity:1;max-width:none;border-radius:18px;background:#fff;padding:22px}.scene-graphic {position:static;top:auto;height:auto;min-height:0;display:block;}
+.graphic-inner {width:100%}.graphic-stack {min-height:0!important}
+.data-drawer {margin-top:20px;border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+summary {cursor:pointer;font-weight:650;color:#513676} .data-drawer label {display:inline-block;margin:16px 8px 8px 0;font-size:14px}
+input[type=search],select {max-width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #b9abc9;background:white;color:var(--ink)}
+.table-scroll {overflow:auto;max-height:420px;margin-top:12px}th {position:sticky;top:0;background:#f2eaf9;z-index:1}th,td {padding:12px;text-align:left}caption{text-align:left;font-size:13px;padding:8px;color:var(--muted)}
+input[type=range] {width:100%;accent-color:#714c9e;min-height:36px}
+.living-results {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}.living-card {background:#f7f1fc;border-radius:16px;padding:18px}.living-card strong {display:block;font-size:28px;margin-top:12px}.living-card label {display:block;margin-bottom:8px}
+.setup-note {padding:16px;background:#fff1d6;border:1px solid #d8ba77;border-radius:12px;color:#584321}
+#history-chart svg {width:100%;height:auto;display:block}.source {font-size:14px}.ghost,.chip,.seg-btn {min-height:40px}
+@media(max-width:960px){.scene{grid-template-columns:1fr}.scene-graphic{min-height:0}.starter-kit{grid-template-columns:repeat(3,1fr)} }
+@media(max-width:600px){.starter-kit{grid-template-columns:repeat(2,1fr)}.hero-stats,.living-results{grid-template-columns:1fr}.stat strong{font-size:44px}.wrap{padding:0 18px}.panel{padding:16px}.topbar{position:relative}.site-title{font-size:38px}.story-controls button{flex:1 1 40%}.controls{align-items:stretch}.adder select{min-width:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.kit-item:hover{transform:none}}

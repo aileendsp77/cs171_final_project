@@ -9,7 +9,7 @@ Open `index.html` directly, or for the cleanest setup run `python3 -m http.serve
 - `index.html`, `css/style.css`, `js/main.js` - website; D3 v7 is in `lib/` (no internet needed)
 - `data/raw/` - source files exactly as downloaded (NY Fed outcomes by major 2024; Indeed Hiring Lab sector, state and aggregate postings; US map shapes)
 - `data/processed/` - cleaned output of the pipeline, plus `data_quality_report.json`
-- `pipeline/build_data.py` - cleaning, derivation and 26 validation checks; `pipeline/fetch_raw.py` re-downloads the Indeed files
+- `pipeline/build_data.py` - cleaning, derivation and 29 validation checks; `pipeline/fetch_raw.py` re-downloads the Indeed files
 - `pipeline/test_site_playwright.py` - browser test used during development (needs Playwright; adjust ROOT path)
 - `CS171_Process_Book_M8.pdf` - process book, Milestones 1-8
 

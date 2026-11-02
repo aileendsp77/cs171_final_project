@@ -129,6 +129,21 @@
    "check": "Atlas: every state has a name",
    "passed": true,
    "detail": ""
+  },
+  {
+   "check": "Indeed state weekly: shares the sector series' sample dates",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Indeed state weekly: baseline day equals 100",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Indeed state weekly: 50 states + DC each present",
+   "passed": true,
+   "detail": ""
   }
  ],
  "notes": [
@@ -141,6 +156,7 @@
   "majors": 73,
   "sectors": 48,
   "timeseries_rows": 16800,
-  "states": 51
+  "states": 51,
+  "state_timeseries_rows": 17850
  }
 }

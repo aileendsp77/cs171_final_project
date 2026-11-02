@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finding a first job in an uneven labor market | CS171 Prototype V1</title>
+  <meta name="description" content="An interactive data story for recent college graduates: degree fit by major, and where job postings have grown or shrunk.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#fit">Skip to the first chart</a>
+
+  <header class="topbar">
+    <span class="brand">First job, uneven market</span>
+    <nav aria-label="Story sections">
+      <a href="#hook">Overview</a>
+      <a href="#fit">Degree fit</a>
+      <a href="#demand">Demand</a>
+      <a href="#shortlist">Shortlist</a>
+      <a href="#next">In progress</a>
+      <a href="#data">Data</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. HOOK -->
+    <section id="hook" class="hero">
+      <div class="wrap">
+        <p class="kicker">CS171 · Prototype V1 · for college students and recent graduates</p>
+        <h1>A job search has more than one outcome</h1>
+        <p class="lede">Headlines about the graduate job market usually give one number. A graduate can be employed and still be in a job that never asked for a degree. These two rates describe different people, so they should not be added together.</p>
+
+        <div class="hero-stats">
+          <figure class="stat">
+            <figcaption><strong id="kpi-unemp">5.6%</strong><span class="stat-label">unemployed</span></figcaption>
+            <svg id="dots-unemp" class="dots" role="img" aria-label="Pictogram: about 6 of 100 recent graduates in the labor force are unemployed"></svg>
+            <p>Of every 100 recent graduates <em>looking for or holding a job</em>, about 6 have none.</p>
+          </figure>
+          <figure class="stat">
+            <figcaption><strong id="kpi-under">42%</strong><span class="stat-label">underemployed</span></figcaption>
+            <svg id="dots-under" class="dots" role="img" aria-label="Pictogram: 42 of 100 employed recent graduates work in jobs that typically do not require a degree"></svg>
+            <p>Of every 100 recent graduates <em>who have a job</em>, 42 work in roles that typically do not require a degree.</p>
+          </figure>
+        </div>
+        <p class="source">U.S. recent graduates (ages 22–27 with a bachelor’s degree or higher), 2026 Q2, approximate published rates. Source: Federal Reserve Bank of New York, <em>The Labor Market for Recent College Graduates</em>.</p>
+      </div>
+    </section>
+
+    <!-- 2. DEGREE FIT -->
+    <section id="fit" class="block">
+      <div class="wrap">
+        <h2>Degree fit varies across majors</h2>
+        <p class="lead" id="fit-lead"></p>
+
+        <div class="panel">
+          <div class="controls">
+            <div class="seg" role="group" aria-label="Horizontal axis">
+              <button type="button" class="seg-btn is-on" data-x="under" aria-pressed="true">Degree fit (underemployment)</button>
+              <button type="button" class="seg-btn" data-x="unemp" aria-pressed="false">Finding any job (unemployment)</button>
+            </div>
+            <label class="adder">Add a major to your shortlist
+              <select id="major-select"><option value="">Choose a major…</option></select>
+            </label>
+          </div>
+          <div id="fit-legend" class="legend" role="group" aria-label="Filter by field of study"></div>
+          <div class="chart-box">
+            <svg id="fit-svg" role="img" aria-labelledby="fit-title fit-desc"><title id="fit-title">Early-career pay against graduate outcomes for 73 majors</title><desc id="fit-desc">Scatter plot with one dot per major. Vertical position is median early-career wage. Horizontal position is the underemployment rate or the unemployment rate, depending on the selected toggle.</desc></svg>
+          </div>
+          <p class="how">Each dot is one of 73 majors. Hover for details, click to add or remove it from your shortlist (up to 6), and click a field in the legend to isolate it. Dashed lines mark the average for all majors.</p>
+          <p class="reading" id="fit-reading"></p>
+        </div>
+        <p class="source">Recent graduates, ages 22–27. Wages are medians for full-time workers with a bachelor’s degree only. 2024 data, released February 2026. Source: Federal Reserve Bank of New York (American Community Survey via IPUMS).</p>
+      </div>
+    </section>
+
+    <!-- 3. DEMAND -->
+    <section id="demand" class="block alt">
+      <div class="wrap">
+        <h2>Postings have not moved the same way everywhere</h2>
+        <p class="lead" id="demand-lead"></p>
+
+        <div class="panel">
+          <div class="demand-grid">
+            <div class="bars-col">
+              <h3>Change in postings since February 2020</h3>
+              <p class="sub">By occupation sector, latest 7-day average. Click a bar to follow it in the line chart.</p>
+              <div class="chart-box"><svg id="bars-svg" role="img" aria-labelledby="bars-title"><title id="bars-title">Change in Indeed job postings since February 2020 for 47 occupation sectors</title></svg></div>
+            </div>
+            <div class="line-col">
+              <h3>How the selected sectors got here</h3>
+              <p class="sub">Postings index, February 2020 = 100. Weekly.</p>
+              <label class="check"><input type="checkbox" id="include-linked" checked> Also show sectors linked to my shortlisted majors</label>
+              <div class="chart-box"><svg id="line-svg" role="img" aria-labelledby="line-title"><title id="line-title">Line chart of Indeed postings index over time for selected sectors compared with all U.S. postings</title></svg></div>
+              <p class="note" id="line-note"></p>
+              <button type="button" class="ghost" id="clear-sectors">Clear picked sectors</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <p class="callout-num" id="senior-num">71%</p>
+          <div>
+            <h3>Ask who benefits from a rebound</h3>
+            <p id="rebound-text"></p>
+            <p class="source">Senior share: Indeed Hiring Lab, <em>AI and Job Postings: From Destruction to Creation?</em>, July 8, 2026 (U.S. software development, May 2025 to May 2026). Posting trends: Indeed Hiring Lab Job Postings Index, all experience levels.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. NOVEL VIEW / SHORTLIST -->
+    <section id="shortlist" class="block">
+      <div class="wrap">
+        <h2>Match the headline to your search</h2>
+        <p class="lead">Your shortlisted majors, side by side with the postings trend for the occupation sectors we link them to. Three questions to ask before acting on any market headline: does the role use my training, can I work there, and can I enter at this level?</p>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Degree-to-demand view</h3>
+            <button type="button" class="ghost" id="clear-majors">Clear shortlist</button>
+          </div>
+          <div id="shortlist-empty" class="empty" hidden>No majors selected yet. Click dots in the degree-fit chart, or use the menu above it, to build a shortlist.</div>
+          <div class="table-wrap">
+            <table id="shortlist-table">
+              <thead>
+                <tr>
+                  <th scope="col">Major</th>
+                  <th scope="col">Underemployed</th>
+                  <th scope="col">Unemployed</th>
+                  <th scope="col">Early pay</th>
+                  <th scope="col">Linked sectors: postings vs Feb 2020</th>
+                  <th scope="col"><span class="sr">Remove</span></th>
+                </tr>
+              </thead>
+              <tbody id="shortlist-body"></tbody>
+            </table>
+          </div>
+          <p class="how">Underemployment and unemployment show the gap to the all-major average in percentage points. Linked sectors are our editorial match between each major and Indeed’s occupation sectors, not a measured career path (see Data notes).</p>
+        </div>
+
+        <div class="three">
+          <div><h3>Degree fit</h3><p>Does the role typically use my training?</p></div>
+          <div><h3>Location</h3><p>Can I realistically work there?</p></div>
+          <div><h3>Experience</h3><p>Does the experience asked for match my background?</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. WHAT'S NEXT / PLACEHOLDERS -->
+    <section id="next" class="block alt">
+      <div class="wrap">
+        <h2>Still to build</h2>
+        <p class="lead">These views are designed in the process book and are placeholders here.</p>
+        <div class="placeholders">
+          <article class="ph">
+            <div class="ph-box"><span>Map placeholder</span></div>
+            <h3>Compare places on one measure</h3>
+            <p>State-by-state change in postings, next to a national benchmark. Data is already cleaned (<code>state_latest.csv</code>).</p>
+          </article>
+          <article class="ph">
+            <div class="ph-box"><span>Chart placeholder</span></div>
+            <h3>Recent graduates versus all workers</h3>
+            <p>Unemployment gap over time. Needs the New York Fed quarterly time series, which we still have to download.</p>
+          </article>
+          <article class="ph">
+            <div class="ph-box"><span>Chart placeholder</span></div>
+            <h3>How entry-level is entry-level?</h3>
+            <p>Experience asked for in postings tagged entry-level. We have not found open data with this breakdown yet.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DATA NOTES -->
+    <section id="data" class="block">
+      <div class="wrap">
+        <h2>Data notes</h2>
+        <dl class="notes">
+          <dt>Outcomes by major</dt>
+          <dd>New York Fed, <em>The Labor Market for Recent College Graduates</em>, outcomes-by-major table. 73 majors, 2024 data, released February 4, 2026. A single annual snapshot, not a time series. Source file: <code>college-labor-outcomes-by-major-data.csv</code>.</dd>
+          <dt>Job postings</dt>
+          <dd>Indeed Hiring Lab Job Postings Index (<code>hiring-lab/job_postings_tracker</code>). Percent change in seasonally adjusted postings since February 1, 2020, seven-day trailing average. Latest observation: <span id="latest-date"></span>. It counts all experience levels, so it is a proxy for entry-level hiring, not a measure of it. Indeed revises history, so numbers can differ from past articles.</dd>
+          <dt>Sector links</dt>
+          <dd>The link between a major and an occupation sector is our own judgment based on sector names and Indeed’s example job titles. It shows where a graduate might look, not where graduates actually end up.</dd>
+          <dt>Headline rates</dt>
+          <dd>The 5.6% and 42% figures are the approximate published 2026 Q2 values. The unemployment rate is a share of graduates in the labor force. The underemployment rate is a share of employed graduates.</dd>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">CS171 Fall 2026 · Aileen Pineda, Avery Kim, Hui Tian Huang · Prototype V1, built with D3.js v7</div>
+  </footer>
+
+  <div id="tip" class="tip" role="status" aria-live="polite" hidden></div>
+
+  <script src="lib/d3.min.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

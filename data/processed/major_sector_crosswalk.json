@@ -1,0 +1,235 @@
+{
+ "Agriculture": [],
+ "Animal and Plant Sciences": [
+  "Scientific Research & Development"
+ ],
+ "Environmental Studies": [
+  "Scientific Research & Development"
+ ],
+ "Architecture": [
+  "Architecture",
+  "Civil Engineering"
+ ],
+ "Ethnic Studies": [
+  "Community & Social Service",
+  "Social Science"
+ ],
+ "Communications": [
+  "Media & Communications",
+  "Marketing"
+ ],
+ "Journalism": [
+  "Media & Communications"
+ ],
+ "Mass Media": [
+  "Media & Communications",
+  "Arts & Entertainment"
+ ],
+ "Advertising and Public Relations": [
+  "Marketing",
+  "Media & Communications"
+ ],
+ "Information Systems & Management": [
+  "IT Systems & Solutions",
+  "IT Infrastructure, Operations & Support"
+ ],
+ "Computer Science": [
+  "Software Development",
+  "Data & Analytics",
+  "IT Systems & Solutions"
+ ],
+ "General Education": [
+  "Education & Instruction"
+ ],
+ "Early Childhood Education": [
+  "Childcare",
+  "Education & Instruction"
+ ],
+ "Elementary Education": [
+  "Education & Instruction"
+ ],
+ "Secondary Education": [
+  "Education & Instruction"
+ ],
+ "Special Education": [
+  "Education & Instruction"
+ ],
+ "Miscellaneous Education": [
+  "Education & Instruction"
+ ],
+ "General Engineering": [
+  "Industrial Engineering",
+  "Mechanical Engineering"
+ ],
+ "Aerospace Engineering": [
+  "Mechanical Engineering",
+  "Aviation"
+ ],
+ "Chemical Engineering": [
+  "Scientific Research & Development",
+  "Production & Manufacturing"
+ ],
+ "Civil Engineering": [
+  "Civil Engineering",
+  "Construction"
+ ],
+ "Computer Engineering": [
+  "Software Development",
+  "Electrical Engineering"
+ ],
+ "Electrical Engineering": [
+  "Electrical Engineering"
+ ],
+ "Industrial Engineering": [
+  "Industrial Engineering"
+ ],
+ "Mechanical Engineering": [
+  "Mechanical Engineering"
+ ],
+ "Miscellaneous Engineering": [
+  "Industrial Engineering",
+  "Mechanical Engineering",
+  "Electrical Engineering"
+ ],
+ "Foreign Language": [],
+ "Family and Consumer Sciences": [
+  "Community & Social Service"
+ ],
+ "English Language": [
+  "Media & Communications",
+  "Marketing"
+ ],
+ "Liberal Arts": [],
+ "Biology": [
+  "Scientific Research & Development",
+  "Medical Technician"
+ ],
+ "Biochemistry": [
+  "Scientific Research & Development"
+ ],
+ "Miscellaneous Biological Science": [
+  "Scientific Research & Development"
+ ],
+ "Mathematics": [
+  "Data & Analytics",
+  "Scientific Research & Development"
+ ],
+ "Interdisciplinary Studies": [],
+ "Nutrition Sciences": [],
+ "Leisure and Hospitality": [
+  "Hospitality & Tourism",
+  "Food Preparation & Service"
+ ],
+ "Philosophy": [],
+ "Theology and Religion": [
+  "Community & Social Service"
+ ],
+ "Chemistry": [
+  "Scientific Research & Development"
+ ],
+ "Earth Sciences": [
+  "Scientific Research & Development"
+ ],
+ "Physics": [
+  "Scientific Research & Development"
+ ],
+ "Miscellaneous Physical Sciences": [
+  "Scientific Research & Development"
+ ],
+ "Psychology": [
+  "Community & Social Service",
+  "Therapy"
+ ],
+ "Criminal Justice": [
+  "Security & Public Safety",
+  "Legal"
+ ],
+ "Public Policy and Law": [
+  "Legal",
+  "Community & Social Service"
+ ],
+ "Social Services": [
+  "Community & Social Service"
+ ],
+ "Anthropology": [
+  "Social Science"
+ ],
+ "Economics": [
+  "Banking & Finance",
+  "Data & Analytics"
+ ],
+ "Geography": [
+  "Social Science"
+ ],
+ "Political Science": [
+  "Legal",
+  "Social Science"
+ ],
+ "Sociology": [
+  "Social Science",
+  "Community & Social Service"
+ ],
+ "General Social Sciences": [
+  "Social Science"
+ ],
+ "Construction Services": [
+  "Construction"
+ ],
+ "Art History": [
+  "Arts & Entertainment"
+ ],
+ "Fine Arts": [
+  "Arts & Entertainment"
+ ],
+ "Performing Arts": [
+  "Arts & Entertainment"
+ ],
+ "Commercial Art & Graphic Design": [
+  "Arts & Entertainment",
+  "Marketing"
+ ],
+ "Health Services": [
+  "Medical Information",
+  "Personal Care & Home Health"
+ ],
+ "Medical Technicians": [
+  "Medical Technician"
+ ],
+ "Nursing": [
+  "Nursing"
+ ],
+ "Pharmacy": [
+  "Pharmacy"
+ ],
+ "Treatment Therapy": [
+  "Therapy"
+ ],
+ "General Business": [
+  "Management",
+  "Sales"
+ ],
+ "Accounting": [
+  "Accounting"
+ ],
+ "Business Management": [
+  "Management",
+  "Project Management"
+ ],
+ "Business Analytics": [
+  "Data & Analytics"
+ ],
+ "Marketing": [
+  "Marketing",
+  "Sales"
+ ],
+ "Finance": [
+  "Banking & Finance"
+ ],
+ "International Affairs": [],
+ "History": [],
+ "Engineering Technologies": [
+  "Installation & Maintenance",
+  "Industrial Engineering"
+ ],
+ "Miscellaneous Technologies": []
+}

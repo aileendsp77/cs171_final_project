@@ -1,0 +1,74 @@
+major,unemployment_rate,underemployment_rate,wage_early_career,wage_mid_career,grad_degree_share,field_group,underemp_vs_overall_pts,unemp_vs_overall_pts
+Accounting,2.553,21.156,68000,97000,33.667,Business,-18.194,-1.658
+Advertising and Public Relations,5.677,38.076,60000,92000,22.819,Business,-1.274,1.466
+Aerospace Engineering,2.176,14.709,85000,130000,45.525,Engineering & Computing,-24.641,-2.035
+Agriculture,1.395,57.098,56000,80000,22.516,Sciences & Math,17.748,-2.816
+Animal and Plant Sciences,2.539,53.538,46600,79000,36.593,Sciences & Math,14.188,-1.672
+Anthropology,7.922,55.327,45000,65000,48.2,Social Sciences & Policy,15.977,3.711
+Architecture,6.844,25.669,60000,91000,40.838,Engineering & Computing,-13.681,2.633
+Art History,6.688,45.263,45000,91000,47.788,Arts & Humanities,5.913,2.477
+Biochemistry,2.685,42.018,52000,100000,71.939,Sciences & Math,2.668,-1.526
+Biology,4.292,51.13,45000,83000,63.983,Sciences & Math,11.78,0.081
+Business Analytics,5.034,28.668,72000,109000,26.735,Business,-10.682,0.823
+Business Management,3.786,52.605,56000,82000,25.274,Business,13.255,-0.425
+Chemical Engineering,4.711,17.862,85000,135000,48.111,Engineering & Computing,-21.488,0.5
+Chemistry,4.326,42.827,50000,86000,67.479,Sciences & Math,3.477,0.115
+Civil Engineering,2.256,15.567,75000,115000,37.138,Engineering & Computing,-23.783,-1.955
+Commercial Art & Graphic Design,5.743,37.14,50000,80000,13.002,Arts & Humanities,-2.21,1.532
+Communications,3.856,53.028,52000,88000,24.652,Arts & Humanities,13.678,-0.355
+Computer Engineering,7.783,15.835,90000,131000,39.432,Engineering & Computing,-23.515,3.572
+Computer Science,6.992,19.127,87000,120000,32.691,Engineering & Computing,-20.223,2.781
+Construction Services,2.184,17.933,75000,120000,12.214,Engineering & Computing,-21.417,-2.027
+Criminal Justice,3.557,65.79,50000,80000,24.609,Social Sciences & Policy,26.44,-0.654
+Early Childhood Education,6.593,22.278,45000,52000,43.765,Education,-17.072,2.382
+Earth Sciences,3.836,31.355,50000,75000,45.557,Sciences & Math,-7.995,-0.375
+Economics,3.524,33.094,72000,115000,41.595,Social Sciences & Policy,-6.256,-0.687
+Electrical Engineering,3.159,21.106,82000,123000,47.67,Engineering & Computing,-18.244,-1.052
+Elementary Education,1.18,16.213,45000,55000,50.596,Education,-23.137,-3.031
+Engineering Technologies,1.74,44.365,65000,104000,27.941,Engineering & Computing,5.015,-2.471
+English Language,6.14,48.544,48000,76000,46.201,Arts & Humanities,9.194,1.929
+Environmental Studies,6.307,50.523,50000,80000,31.946,Sciences & Math,11.173,2.096
+Ethnic Studies,4.856,49.554,52000,90000,51.213,Social Sciences & Policy,10.204,0.645
+Family and Consumer Sciences,4.29,45.612,48000,65000,35.703,Arts & Humanities,6.262,0.079
+Finance,2.758,27.758,70000,112000,31.483,Business,-11.592,-1.453
+Fine Arts,7.655,58.87,45000,72000,22.475,Arts & Humanities,19.52,3.444
+Foreign Language,1.579,54.021,48000,77000,53.138,Arts & Humanities,14.671,-2.632
+General Business,4.314,50.409,60000,90000,25.271,Business,11.059,0.103
+General Education,2.63,28.07,45000,56000,51.683,Education,-11.28,-1.581
+General Engineering,4.536,31.097,75000,105000,37.058,Engineering & Computing,-8.253,0.325
+General Social Sciences,2.256,38.007,45200,75000,39.333,Social Sciences & Policy,-1.343,-1.955
+Geography,1.6,43.009,50000,88000,34.712,Social Sciences & Policy,3.659,-2.611
+Health Services,3.819,45.127,50000,67000,52.937,Health,5.777,-0.392
+History,4.311,50.077,47500,80000,51.388,Arts & Humanities,10.727,0.1
+Industrial Engineering,4.151,31.729,83000,100000,40.607,Engineering & Computing,-7.621,-0.06
+Information Systems & Management,5.979,25.637,67000,100000,27.853,Engineering & Computing,-13.713,1.768
+Interdisciplinary Studies,3.94,45.232,52000,80000,40.358,Arts & Humanities,5.882,-0.271
+International Affairs,6.105,45.163,64000,90000,46.306,Social Sciences & Policy,5.813,1.894
+Journalism,2.319,43.256,49000,87000,26.278,Arts & Humanities,3.906,-1.892
+Leisure and Hospitality,2.734,58.149,45000,75000,36.146,Business,18.799,-1.477
+Liberal Arts,3.836,54.597,45000,75000,30.9,Arts & Humanities,15.247,-0.375
+Marketing,4.399,49.343,60000,100000,19.665,Business,9.993,0.188
+Mass Media,5.158,52.125,50000,80000,19.326,Arts & Humanities,12.775,0.947
+Mathematics,5.767,26.225,70000,100000,51.343,Sciences & Math,-13.125,1.556
+Mechanical Engineering,4.364,20.088,80000,120000,39.059,Engineering & Computing,-19.262,0.153
+Medical Technicians,6.236,47.029,62000,80000,24.716,Health,7.679,2.025
+Miscellaneous Biological Science,4.404,46.851,46000,80000,59.486,Sciences & Math,7.501,0.193
+Miscellaneous Education,1.089,24.543,48000,60000,59.923,Education,-14.807,-3.122
+Miscellaneous Engineering,3.686,26.418,75000,105000,46.305,Engineering & Computing,-12.932,-0.525
+Miscellaneous Physical Sciences,2.522,22.538,60000,81000,54.031,Sciences & Math,-16.812,-1.689
+Miscellaneous Technologies,3.597,49.028,54000,96000,19.517,Engineering & Computing,9.678,-0.614
+Nursing,2.147,12.781,70000,87000,30.292,Health,-26.569,-2.064
+Nutrition Sciences,4.536,48.293,50000,70000,50.561,Health,8.943,0.325
+Performing Arts,6.95,63.946,44000,75000,38.366,Arts & Humanities,24.596,2.739
+Pharmacy,5.616,30.545,40000,85000,67.369,Health,-8.805,1.405
+Philosophy,5.123,47.116,52000,80000,56.853,Arts & Humanities,7.766,0.912
+Physics,6.631,29.112,67000,105000,67.255,Sciences & Math,-10.238,2.42
+Political Science,4.482,48.662,52000,100000,52.741,Social Sciences & Policy,9.312,0.271
+Psychology,4.985,48.291,45000,72000,51.864,Social Sciences & Policy,8.941,0.774
+Public Policy and Law,2.237,45.532,55000,80000,46.963,Social Sciences & Policy,6.182,-1.974
+Secondary Education,2.115,21.677,45300,62000,52.733,Education,-17.673,-2.096
+Social Services,1.943,30.136,43000,60000,53.784,Social Sciences & Policy,-9.214,-2.268
+Sociology,4.589,52.031,49900,79000,39.137,Social Sciences & Policy,12.681,0.378
+Special Education,0.739,16.042,46000,56000,61.091,Education,-23.308,-3.472
+Theology and Religion,3.116,47.464,41600,66000,46.422,Arts & Humanities,8.114,-1.095
+Treatment Therapy,2.616,39.066,50000,70000,53.363,Health,-0.284,-1.595

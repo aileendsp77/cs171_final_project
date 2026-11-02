@@ -1,0 +1,32 @@
+{
+ "indeed_latest_date": "2026-10-16",
+ "indeed_baseline": "2020-02-01 = 100 (seasonally adjusted, 7-day trailing average)",
+ "nyfed_major_year": 2024,
+ "nyfed_major_release": "February 4, 2026",
+ "nyfed_overall": {
+  "major": "Overall",
+  "unemployment_rate": 4.211,
+  "underemployment_rate": 39.35,
+  "wage_early_career": 58000.0,
+  "wage_mid_career": 87000.0,
+  "grad_degree_share": 39.347
+ },
+ "headline_2026Q2": {
+  "unemployment_pct": 5.6,
+  "underemployment_pct": 42,
+  "note": "approximate published rates, NY Fed 2026:Q2 highlights"
+ },
+ "corr_wage_vs_underemployment": -0.593,
+ "corr_wage_vs_unemployment": 0.086,
+ "senior_share_software_growth_pct": 71,
+ "senior_share_source": "Indeed Hiring Lab, 'AI and Job Postings: From Destruction to Creation?', July 8, 2026 (May 2025-May 2026, US software development)",
+ "field_groups": [
+  "Engineering & Computing",
+  "Sciences & Math",
+  "Health",
+  "Business",
+  "Education",
+  "Social Sciences & Policy",
+  "Arts & Humanities"
+ ]
+}

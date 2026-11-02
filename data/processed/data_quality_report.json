@@ -1,0 +1,146 @@
+{
+ "checks": [
+  {
+   "check": "NYFed: no missing values",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "NYFed: unique major names",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "NYFed: 73 majors (+ Overall row)",
+   "passed": true,
+   "detail": "got 73"
+  },
+  {
+   "check": "NYFed: unemployment_rate within 0-100",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "NYFed: underemployment_rate within 0-100",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "NYFed: grad_degree_share within 0-100",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "NYFed: wages positive, mid >= early for all majors",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "NYFed: every major has a field group",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "NYFed: field-group list has no stray names",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "NYFed: crosswalk covers every major",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Indeed sector: no missing values",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Indeed sector: no duplicate (date, sector, variable)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Indeed sector: country is US only",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Indeed sector: 47 sectors",
+   "passed": true,
+   "detail": "got 47"
+  },
+  {
+   "check": "Indeed sector: every sector spans the same dates",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Indeed sector: indexes positive and below 500 (spring-2020 lows near 30 are real)",
+   "passed": true,
+   "detail": "min 29.32 max 243.14"
+  },
+  {
+   "check": "Indeed sector: baseline day equals 100",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Crosswalk: every mapped sector exists in Indeed data",
+   "passed": true,
+   "detail": "{}"
+  },
+  {
+   "check": "Indeed aggregate: daily with no gaps",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Indeed aggregate: ends on same date as sectors",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Indeed sector titles: one row per sector name",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Indeed state: no missing values",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Indeed state: 50 states + DC",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Indeed state: latest date matches sectors",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Atlas: every state abbreviation resolves to a map id",
+   "passed": true,
+   "detail": "set()"
+  },
+  {
+   "check": "Atlas: every state has a name",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "notes": [
+  "Indeed's sector-job-title-examples.csv is out of date vs the current sector list: 6 current sectors have no example titles (['Aviation', 'Data & Analytics', 'IT Infrastructure, Operations & Support', 'IT Systems & Solutions', 'Mechanical Engineering', 'Social Science']); 6 example rows use retired sector names (['Beauty & Wellness', 'IT Operations & Helpdesk', 'Information Design & Documentation', 'Mathematics', 'Sports', 'Veterinary']). We show example titles only where names match.",
+  "Indeed indexes measure change in the number of postings since 2020-02-01; they are not counts and not entry-level specific.",
+  "NY Fed major table is one annual snapshot (2024), not a time series.",
+  "Major-to-sector crosswalk is an editorial judgment, not measured data."
+ ],
+ "row_counts": {
+  "majors": 73,
+  "sectors": 48,
+  "timeseries_rows": 16800,
+  "states": 51
+ }
+}

@@ -33,12 +33,34 @@
   if(extra.history && extra.history.length) {
     const rows=extra.history.map(d=>({...d,date:new Date(d.date+'T00:00:00Z')})).filter(d=>Number.isFinite(+d.date)&&Number.isFinite(d.rate)).sort((a,b)=>a.date-b.date);
     if(!rows.length)return;
-    $('history-status').textContent=`Recent-graduate unemployment · ${rows.length} observations · ${rows[0].date.getUTCFullYear()}–${rows.at(-1).date.getUTCFullYear()}. Hover or focus the table for exact values.`;
+    $('history-status').textContent=`Recent-graduate unemployment · ${rows.length} observations · ${rows[0].date.getUTCFullYear()}–${rows.at(-1).date.getUTCFullYear()}. Hover, tap, or use the arrow keys on the chart to read an exact value; the full table is below.`;
     const w=900,h=320,m={left:48,right:24,top:24,bottom:40};
-    const svg=d3.select('#history-chart').append('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('role','img').attr('aria-label','Recent college graduate unemployment rate over time. Exact observations are in the table below.');
+    const svg=d3.select('#history-chart').append('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('role','img').attr('tabindex',0).attr('aria-label','Recent college graduate unemployment rate over time. Focus the chart and use the left and right arrow keys to move between months. Exact observations are also in the table below.');
     const x=d3.scaleUtc().domain(d3.extent(rows,d=>d.date)).range([m.left,w-m.right]),y=d3.scaleLinear().domain([0,d3.max(rows,d=>d.rate)*1.15]).nice().range([h-m.bottom,m.top]);
     svg.append('g').attr('transform',`translate(0,${h-m.bottom})`).call(d3.axisBottom(x).ticks(7));svg.append('g').attr('transform',`translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d=>d+'%'));
     svg.append('path').datum(rows).attr('d',d3.line().x(d=>x(d.date)).y(d=>y(d.rate))).attr('fill','none').attr('stroke','#714c9e').attr('stroke-width',3);
+
+    // exact value on hover, tap or keyboard: a marker on the line plus a label and a text readout
+    const fmtMonth=d3.utcFormat('%B %Y'),nearest=d3.bisector(d=>d.date).center;
+    const mark=svg.append('g').style('display','none').style('pointer-events','none');
+    const guide=mark.append('line').attr('y1',m.top).attr('y2',h-m.bottom).attr('stroke','#9aa7b3').attr('stroke-dasharray','3 3');
+    const dot=mark.append('circle').attr('r',6).attr('fill','#714c9e').attr('stroke','#fff').attr('stroke-width',2.5);
+    const tag=mark.append('text').attr('font-size',13).attr('font-weight',700).attr('fill','#302b43').attr('paint-order','stroke').attr('stroke','#fff').attr('stroke-width',4).attr('stroke-linejoin','round');
+    let at=rows.length-1;
+    function show(i,announce){
+      at=Math.max(0,Math.min(rows.length-1,i));const d=rows[at],px=x(d.date),py=y(d.rate),text=`${fmtMonth(d.date)}: ${d.rate.toFixed(1)}% unemployed`;
+      mark.style('display',null);guide.attr('x1',px).attr('x2',px);dot.attr('cx',px).attr('cy',py);
+      tag.text(text).attr('x',px+(px>w*0.7?-12:12)).attr('y',Math.max(m.top+12,py-12)).attr('text-anchor',px>w*0.7?'end':'start');
+      $('history-readout').textContent=text;
+      if(announce)$('history-live').textContent=text;
+    }
+    $('history-readout').textContent='Hover or tap the line to read a month’s exact rate.';
+    const pointAt=e=>{const r=svg.node().getBoundingClientRect(),px=(e.clientX-r.left)*(w/r.width);return nearest(rows,x.invert(px));};
+    svg.append('rect').attr('x',m.left).attr('y',m.top).attr('width',w-m.left-m.right).attr('height',h-m.top-m.bottom).attr('fill','transparent').style('touch-action','pan-y').style('cursor','crosshair')
+      .on('pointermove',e=>show(pointAt(e),false)).on('pointerdown',e=>show(pointAt(e),true))
+      .on('pointerleave',e=>{if(e.pointerType==='mouse'){mark.style('display','none');$('history-readout').textContent='Hover or tap the line to read a month’s exact rate.';}});
+    svg.on('focus',()=>show(at,true)).on('blur',()=>mark.style('display','none'))
+      .on('keydown',e=>{const step=e.shiftKey?12:1,k={ArrowLeft:at-step,ArrowRight:at+step,Home:0,End:rows.length-1}[e.key];if(k==null)return;e.preventDefault();show(k,true);});
     $('history-table').innerHTML='<table><caption>NY Fed · recent-graduate unemployment</caption><thead><tr><th>Date</th><th>Unemployment rate</th></tr></thead><tbody>'+rows.slice().reverse().map(d=>`<tr><td>${d.date.toISOString().slice(0,10)}</td><td>${d.rate.toFixed(2)}%</td></tr>`).join('')+'</tbody></table>';
   } else { $('history-status').className='setup-note';$('history-status').textContent='Historical observations are not downloaded yet. Run python3 pipeline/studio_data.py --fetch-history, then refresh. Your existing major and hiring charts work independently.'; }
 })();

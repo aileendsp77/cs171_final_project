@@ -192,7 +192,7 @@
       onChange();
     }
     const cap = d3.select("#fit-reading").select(function () { return this.parentNode; }).append("p").attr("class", "note").attr("id", "cap-msg").attr("aria-live", "polite");
-    function setCapMsg(t) { cap.text(t); }
+    function setCapMsg(t) { cap.text(t); d3.select("#shortlist-msg").text(t); }
 
     function render(animate) {
       const def = XDEF[state.xMode];
@@ -279,6 +279,14 @@
     select.selectAll("option.m").data([...majors].sort((a, b) => d3.ascending(a.major, b.major)).map(d => d.major))
       .join("option").attr("class", "m").attr("value", d => d).text(d => d);
     select.on("change", function () {
+      const v = this.value; this.value = "";
+      if (v && !state.majors.has(v)) toggleMajor(v);
+    });
+    // the same picker, inside the shortlist, so a comparison can grow without scrolling back up
+    const select2 = d3.select("#shortlist-select");
+    select2.selectAll("option.m").data([...majors].sort((a, b) => d3.ascending(a.major, b.major)).map(d => d.major))
+      .join("option").attr("class", "m").attr("value", d => d).text(d => d);
+    select2.on("change", function () {
       const v = this.value; this.value = "";
       if (v && !state.majors.has(v)) toggleMajor(v);
     });
@@ -581,6 +589,10 @@
     function render() {
       const list = [...state.majors].map(n => fit.byName.get(n)).filter(Boolean);
       d3.select("#shortlist-empty").attr("hidden", list.length ? true : null);
+      // majors already on the shortlist are marked and can't be picked twice
+      d3.selectAll("#shortlist-select option.m, #major-select option.m")
+        .property("disabled", d => state.majors.has(d))
+        .text(d => state.majors.has(d) ? d + " (added)" : d);
       cards.style("display", list.length ? null : "none");
       const sel = cards.selectAll("article.sl-card").data(list, d => d.major).join("article").attr("class", "sl-card");
       sel.html(cardHtml);
@@ -751,23 +763,29 @@
     renderAll();
   }
 
-  /* ---------- scrollytelling controller ---------- */
-  // Each .step[data-step] activates its scene step as it reaches the middle of the viewport.
-  // Falls back gracefully: with no IntersectionObserver the chart stays in its fullest state.
+  /* ---------- chapter controller ---------- */
+  // One chapter at a time, in order. Previous / Next buttons drive the chart; the last
+  // chapter hands the reader on to the state map. (Scroll-driven progression is deferred.)
   function initScrolly(sceneEl, onStep) {
     if (!sceneEl) return;
     const steps = [...sceneEl.querySelectorAll('.step')];
-    const controls = document.getElementById('story-controls');
-    if (!controls || !steps.length) return;
+    const prev = document.getElementById('chap-prev'), next = document.getElementById('chap-next');
+    const count = document.getElementById('chap-count');
+    if (!prev || !next || !count || !steps.length) return;
+    const last = steps.length - 1;
+    let cur = 0;
     function activate(n) {
-      steps.forEach((s,i) => { s.hidden = i !== n; s.classList.toggle('is-active',i === n); });
-      [...controls.children].forEach((b,i) => b.setAttribute('aria-pressed',String(i === n)));
-      onStep(n);
+      cur = Math.max(0, Math.min(last, n));
+      steps.forEach((s, i) => { s.hidden = i !== cur; s.classList.toggle('is-active', i === cur); });
+      count.textContent = `Chapter ${cur + 1} of ${steps.length} · ${steps[cur].querySelector('.step-kicker').textContent}`;
+      prev.disabled = cur === 0;
+      next.textContent = cur === last ? 'On to the map ↓' : 'Next →';
+      onStep(cur);
     }
-    steps.forEach((s,i) => {
-      const button = document.createElement('button');
-      button.type = 'button'; button.textContent = (i+1)+'. '+s.querySelector('.step-kicker').textContent;
-      button.addEventListener('click',() => activate(i)); controls.append(button);
+    prev.addEventListener('click', () => activate(cur - 1));
+    next.addEventListener('click', () => {
+      if (cur < last) activate(cur + 1);
+      else document.getElementById('map').scrollIntoView({ behavior: 'smooth' });
     });
     activate(0);
   }

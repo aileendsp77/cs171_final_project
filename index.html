@@ -14,10 +14,11 @@
     <span class="brand">First job, uneven market</span>
     <nav aria-label="Story sections">
       <a href="#hook">Overview</a>
-      <a href="#demand">Demand</a>
-      <a href="#fit">Degree fit</a>
-      <a href="#shortlist">Shortlist</a>
+      <a href="#demand">Hiring</a>
       <a href="#map">Map</a>
+      <a href="#history">Unemployment</a>
+      <a href="#fit">Majors</a>
+      <a href="#shortlist">Shortlist</a>
       <a href="#living">Living costs</a>
       <a href="#data">Data</a>
     </nav>
@@ -31,8 +32,9 @@
         <h1 class="site-title">Your first job,<br>in an uneven market.</h1>
         <p class="site-dek">A little field guide to your degree, the hiring market, and where you might go next.</p>
 
-        <div class="starter-kit" aria-label="Explore your first-job starter kit"><a class="kit-item" href="#fit"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 24 32 11l27 13-27 13L5 24Zm11 7v13c10 8 22 8 32 0V31M58 25v22"/></svg><strong>Your degree</strong><span>Compare majors</span></a><a class="kit-item" href="#demand"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="22" width="46" height="31" rx="7"/><path d="M23 22v-9h18v9M9 34c15 10 31 10 46 0M29 33h6v10h-6z"/></svg><strong>The market</strong><span>Explore hiring</span></a><a class="kit-item" href="#living"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 30 25-21 25 21M14 26v29h36V26M27 55V37h12v18"/><path d="M21 29h1M47 14v12"/></svg><strong>Your location</strong><span>Compare price levels</span></a><a class="kit-item" href="#history"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="33" r="23"/><path d="M32 16v18l12 7M21 5h22"/></svg><strong>Your timing</strong><span>See the longer view</span></a><a class="kit-item" href="#shortlist"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="9" width="38" height="48" rx="6"/><path d="M23 9v48M10 19h10M10 32h10M10 45h10M30 22h16M30 32h16M30 42h10"/></svg><strong>Your notebook</strong><span>Build a shortlist</span></a></div><h2>One degree. Many possible paths.</h2>
-        <p class="lede">Coverage of the graduate job market usually turns on a single number. But whether a graduate finds work — work that uses the degree, in a field that is hiring, in a place they can live — varies enormously from one person to the next. It begins with the most basic split, the two rates below: holding a job and holding a job that needed a degree are different things, and they cannot be added together.</p>
+        <h2>One degree. Many possible paths.</h2>
+        <p class="lede">Headlines about the graduate job market usually turn on a single number. This page follows one recent graduate’s search from the market, to the map, to the longer history, to the degree, and finally to what a salary buys in different places.</p>
+        <p class="about-data"><strong>Where the data comes from:</strong> the Federal Reserve Bank of New York (outcomes by major and unemployment history), Indeed Hiring Lab (job postings by sector and state), and the U.S. Bureau of Economic Analysis (state price levels). Begin with the two rates below: holding a job and holding a job that needed a degree are different things, and they cannot be added together.</p>
 
         <div class="hero-stats">
           <figure class="stat">
@@ -47,16 +49,22 @@
           </figure>
         </div>
         <p class="source">U.S. recent graduates (ages 22–27 with a bachelor’s degree or higher), 2026 Q2, approximate published rates. Source: Federal Reserve Bank of New York, <em>The Labor Market for Recent College Graduates</em>.</p>
+        <p class="start-link"><a class="cta" href="#demand">Start with hiring trends <span aria-hidden="true">↓</span></a></p>
       </div>
     </section>
 
     <!-- 2. POSTINGS / DEMAND -->
     <section id="demand" class="block">
       <div class="wrap">
+        <p class="kicker">Part 1 of 6 · Hiring by field</p>
         <h2>Hiring has rebounded in some fields and stalled in others</h2>
         <p class="lead" id="demand-lead"></p>
 
-        <p class="how">Choose a chapter to update the chart. You can explore at your own pace.</p><div id="story-controls" class="story-controls" role="group" aria-label="Hiring story chapters"></div><div class="scene" id="demand-scene">
+        <div id="story-controls" class="chapter-nav" role="group" aria-label="Hiring story chapters">
+          <button type="button" class="ghost" id="chap-prev">← Previous</button>
+          <p id="chap-count" class="chap-count" role="status" aria-live="polite"></p>
+          <button type="button" class="ghost primary" id="chap-next">Next →</button>
+        </div><div class="scene" id="demand-scene">
           <div class="scene-steps">
             <div class="step" data-step="0">
               <div class="step-card">
@@ -116,64 +124,12 @@
       </div>
     </section>
 
-    <!-- 3. DEGREE FIT -->
-    <section id="fit" class="block alt">
-      <div class="wrap">
-        <h2>Degree fit varies across majors</h2>
-        <p class="lead" id="fit-lead"></p>
-
-        <div class="panel">
-          <div class="controls">
-            <div class="seg" role="group" aria-label="Horizontal axis">
-              <button type="button" class="seg-btn is-on" data-x="under" aria-pressed="true">Degree fit (underemployment)</button>
-              <button type="button" class="seg-btn" data-x="unemp" aria-pressed="false">Finding any job (unemployment)</button>
-            </div>
-            <label class="adder">Add a major to your shortlist
-              <select id="major-select"><option value="">Choose a major…</option></select>
-            </label>
-          </div>
-          <div id="fit-legend" class="legend" role="group" aria-label="Filter by field of study"></div>
-          <div class="chart-box">
-            <svg id="fit-svg" role="img" aria-labelledby="fit-title fit-desc"><title id="fit-title">Early-career pay against graduate outcomes for 73 majors</title><desc id="fit-desc">Scatter plot with one dot per major. Vertical position is median early-career wage. Horizontal position is the underemployment rate or the unemployment rate, depending on the selected toggle.</desc></svg>
-          </div>
-          <p class="how">Each dot is a major. Use the menu to shortlist a major; use the table below to read exact values. Dashed lines show the all-majors benchmark.</p>
-          <p class="reading" id="fit-reading"></p><details class="data-drawer"><summary>Explore all 73 majors as a searchable table</summary>
-<label for="major-search">Search a major</label><input id="major-search" type="search" placeholder="Try computer science or government…">
-<label for="major-sort">Sort by</label><select id="major-sort"><option value="major">Major A–Z</option><option value="wage_early_career">Highest early-career pay</option><option value="underemployment_rate">Lowest underemployment</option><option value="unemployment_rate">Lowest unemployment</option></select>
-<p id="major-count" role="status"></p><div class="table-scroll" tabindex="0" aria-label="Major outcomes table"><table><caption>NY Fed major outcomes · 2024 · rates have different denominators</caption><thead><tr><th scope="col">Major</th><th scope="col">Unemployment</th><th scope="col">Underemployment</th><th scope="col">Early-career pay</th><th scope="col">Mid-career pay</th></tr></thead><tbody id="major-rows"></tbody></table></div></details>
-        </div>
-        <p class="source">Recent graduates, ages 22–27. Wages are medians for full-time workers with a bachelor’s degree only. 2024 data, released February 2026. Source: Federal Reserve Bank of New York (American Community Survey via IPUMS).</p>
-      </div>
-    </section>
-
-    <!-- 4. NOVEL VIEW / SHORTLIST -->
-    <section id="shortlist" class="block">
-      <div class="wrap">
-        <h2>Match the headline to your search</h2>
-        <p class="lead">Each major you shortlist appears here, measured against the average across all majors and against demand in the occupation sectors it feeds. Three questions are worth asking before reading too much into any headline: whether the work uses the degree, whether the job is somewhere you can live, and whether a new graduate can get in at entry level.</p>
-
-        <div class="panel">
-          <div class="panel-head">
-            <h3>Degree-to-demand view</h3>
-            <button type="button" class="ghost" id="clear-majors">Clear shortlist</button>
-          </div>
-          <div id="shortlist-empty" class="empty" hidden>No majors selected yet. Click dots in the degree-fit chart above, or use its menu, to build a shortlist.</div>
-          <div id="shortlist-cards" class="sl-grid"></div>
-          <p class="how">Bars show each major’s gap to the all-major average — <span class="swatch good"></span> better than average, <span class="swatch bad"></span> worse. Linked sectors are our editorial match to Indeed’s occupation sectors, not a measured career path (see Data notes).</p>
-        </div>
-
-        <div class="three">
-          <div class="q"><span class="q-num">1</span><div><h3>Degree fit</h3><p>Does the work actually use the degree?</p><span class="q-tag live">Shown above</span></div></div>
-          <div class="q"><span class="q-num">2</span><div><h3>Location</h3><p>Is the job somewhere you can live?</p><span class="q-tag live">Shown below</span></div></div>
-          <div class="q"><span class="q-num">3</span><div><h3>Experience</h3><p>Do the experience requirements fit a new graduate?</p><span class="q-tag soon">In progress</span></div></div>
-        </div>
-      </div>
-    </section>
-
     <!-- 5. MAP -->
     <section id="map" class="block map-section">
       <div class="wrap">
+        <p class="kicker">Part 2 of 6 · Hiring by place</p>
         <h2>Where postings grew, and where they shrank</h2>
+        <p class="bridge">That was hiring by field. The same measure, the change in Indeed postings since February 2020, now runs state by state.</p>
         <p class="lead" id="map-lead"></p>
 
         <div class="map-grid">
@@ -207,8 +163,75 @@
       </div>
     </section>
 
-<section id="living" class="block alt"><div class="wrap"><p class="kicker">A place to land</p><h2>The same salary can feel different elsewhere.</h2><p class="lead">Compare a hypothetical salary using state price levels. This is purchasing-power context, not a personal budget or a prediction of your local salary.</p><div class="panel"><label for="salary">Hypothetical annual salary: <strong id="salary-label">$60,000</strong></label><input id="salary" type="range" min="30000" max="120000" step="1000" value="60000"><div id="living-status" role="status"></div><div id="living-results" class="living-results"></div><p class="source">BEA Regional Price Parities, all items. U.S. average = 100. Equivalent purchasing power = hypothetical salary ÷ (RPP / 100). State averages cannot capture a particular household’s costs.</p><a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA source and downloads ↗</a></div></div></section>
-<section id="history" class="block"><div class="wrap"><p class="kicker">Zoom out</p><h2>What kind of market are you graduating into?</h2><p class="lead">Read recent-graduate unemployment over time. These national figures cover all majors together; they cannot show the history of a specific major.</p><div class="panel"><p id="history-status" role="status"></p><div id="history-chart"></div><details class="data-drawer"><summary>Read the historical values</summary><div class="table-scroll" id="history-table"></div></details><a href="https://www.newyorkfed.org/research/college-labor-market">NY Fed source and definitions ↗</a></div></div></section>
+<section id="history" class="block"><div class="wrap"><p class="kicker">Part 3 of 6 · The longer view</p><h2>What kind of market are you graduating into?</h2>
+<p class="bridge"><strong>The measure changes here.</strong> The first two charts used job postings, which track what employers advertise. This chart shows unemployment, which tracks recent graduates in the labor force who are out of work. The two can move apart, so read them as separate signals.</p>
+<p class="lead">Read recent-graduate unemployment over time. These national figures cover all majors together; they cannot show the history of a specific major.</p><div class="panel"><p id="history-status"></p><p id="history-readout" class="readout"></p><div id="history-chart"></div><p id="history-live" class="sr" aria-live="polite"></p><details class="data-drawer"><summary>Read the historical values</summary><div class="table-scroll" id="history-table"></div></details><a href="https://www.newyorkfed.org/research/college-labor-market">NY Fed source and definitions ↗</a></div></div></section>
+
+    <!-- 3. DEGREE FIT -->
+    <section id="fit" class="block alt">
+      <div class="wrap">
+        <p class="kicker">Part 4 of 6 · Your degree</p>
+        <h2>Degree fit varies across majors</h2>
+        <p class="bridge">Now from the market to the graduate. These outcomes come from the same New York Fed source as the unemployment history, but they are a single 2024 snapshot by major, not a time series.</p>
+        <p class="lead" id="fit-lead"></p>
+
+        <div class="panel">
+          <div class="controls">
+            <div class="seg" role="group" aria-label="Horizontal axis">
+              <button type="button" class="seg-btn is-on" data-x="under" aria-pressed="true">Degree fit (underemployment)</button>
+              <button type="button" class="seg-btn" data-x="unemp" aria-pressed="false">Finding any job (unemployment)</button>
+            </div>
+            <label class="adder">Add a major to your shortlist
+              <select id="major-select"><option value="">Choose a major…</option></select>
+            </label>
+          </div>
+          <div id="fit-legend" class="legend" role="group" aria-label="Filter by field of study"></div>
+          <div class="chart-box">
+            <svg id="fit-svg" role="img" aria-labelledby="fit-title fit-desc"><title id="fit-title">Early-career pay against graduate outcomes for 73 majors</title><desc id="fit-desc">Scatter plot with one dot per major. Vertical position is median early-career wage. Horizontal position is the underemployment rate or the unemployment rate, depending on the selected toggle.</desc></svg>
+          </div>
+          <p class="how">Each dot is a major. Use the menu to shortlist a major; use the table below to read exact values. Dashed lines show the all-majors benchmark.</p>
+          <p class="reading" id="fit-reading"></p><details class="data-drawer"><summary>Explore all 73 majors as a searchable table</summary>
+<label for="major-search">Search a major</label><input id="major-search" type="search" placeholder="Try computer science or government…">
+<label for="major-sort">Sort by</label><select id="major-sort"><option value="major">Major A–Z</option><option value="wage_early_career">Highest early-career pay</option><option value="underemployment_rate">Lowest underemployment</option><option value="unemployment_rate">Lowest unemployment</option></select>
+<p id="major-count" role="status"></p><div class="table-scroll" tabindex="0" aria-label="Major outcomes table"><table><caption>NY Fed major outcomes · 2024 · rates have different denominators</caption><thead><tr><th scope="col">Major</th><th scope="col">Unemployment</th><th scope="col">Underemployment</th><th scope="col">Early-career pay</th><th scope="col">Mid-career pay</th></tr></thead><tbody id="major-rows"></tbody></table></div></details>
+        </div>
+        <p class="source">Recent graduates, ages 22–27. Wages are medians for full-time workers with a bachelor’s degree only. 2024 data, released February 2026. Source: Federal Reserve Bank of New York (American Community Survey via IPUMS).</p>
+      </div>
+    </section>
+
+    <!-- 4. NOVEL VIEW / SHORTLIST -->
+    <section id="shortlist" class="block">
+      <div class="wrap">
+        <p class="kicker">Part 5 of 6 · Putting it together</p>
+        <h2>Match the headline to your search</h2>
+        <p class="lead">Each major you shortlist appears here, measured against the average across all majors and against demand in the occupation sectors it feeds. Three questions are worth asking before reading too much into any headline: whether the work uses the degree, whether the job is somewhere you can live, and whether a new graduate can get in at entry level.</p>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Degree-to-demand view</h3>
+            <div class="panel-actions">
+              <label class="adder">Add another major
+                <select id="shortlist-select"><option value="">Choose a major…</option></select>
+              </label>
+              <button type="button" class="ghost" id="clear-majors">Clear shortlist</button>
+            </div>
+          </div>
+          <p id="shortlist-msg" class="note" role="status" aria-live="polite"></p>
+          <div id="shortlist-empty" class="empty" hidden>No majors selected yet. Use the menu above to add one, or click dots in the degree-fit chart.</div>
+          <div id="shortlist-cards" class="sl-grid"></div>
+          <p class="how">Bars show each major’s gap to the all-major average — <span class="swatch good"></span> better than average, <span class="swatch bad"></span> worse. Linked sectors are our editorial match to Indeed’s occupation sectors, not a measured career path (see Data notes).</p>
+        </div>
+
+        <div class="three">
+          <div class="q"><span class="q-num">1</span><div><h3>Degree fit</h3><p>Does the work actually use the degree?</p><span class="q-tag live">Majors, above</span></div></div>
+          <div class="q"><span class="q-num">2</span><div><h3>Location</h3><p>Is the job somewhere you can live?</p><span class="q-tag live">Map above · costs below</span></div></div>
+          <div class="q"><span class="q-num">3</span><div><h3>Experience</h3><p>Do the experience requirements fit a new graduate?</p><span class="q-tag soon">In progress</span></div></div>
+        </div>
+      </div>
+    </section>
+
+<section id="living" class="block alt"><div class="wrap"><p class="kicker">Part 6 of 6 · A place to land</p><h2>The same salary can feel different elsewhere.</h2><p class="bridge">Postings show where employers are hiring. Price levels show how far a salary goes once you get there.</p><p class="lead">Compare a hypothetical salary using state price levels. This is purchasing-power context, not a personal budget or a prediction of your local salary.</p><div class="panel"><label for="salary">Hypothetical annual salary: <strong id="salary-label">$60,000</strong></label><input id="salary" type="range" min="30000" max="120000" step="1000" value="60000"><div id="living-status" role="status"></div><div id="living-results" class="living-results"></div><p class="source">BEA Regional Price Parities, all items. U.S. average = 100. Equivalent purchasing power = hypothetical salary ÷ (RPP / 100). State averages cannot capture a particular household’s costs.</p><a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA source and downloads ↗</a></div></div></section>
+
     <!-- 7. DATA NOTES -->
     <section id="data" class="block">
       <div class="wrap">

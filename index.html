@@ -10,231 +10,286 @@
 <body>
   <a class="skip" href="#demand">Skip to the first chart</a>
 
-  <header class="topbar">
-    <span class="brand">First job, uneven market</span>
-    <nav aria-label="Story sections">
-      <a href="#hook">Overview</a>
-      <a href="#demand">Hiring</a>
-      <a href="#map">Map</a>
-      <a href="#history">Unemployment</a>
-      <a href="#fit">Majors</a>
-      <a href="#shortlist">Shortlist</a>
-      <a href="#living">Living costs</a>
-      <a href="#data">Data</a>
-    </nav>
+  <!-- ticker bar: title · live sector changes · versions · screen counter -->
+  <header class="bar">
+    <a class="lab" href="#hook">First job, uneven market</a>
+    <div class="tk" aria-hidden="true"><div class="tr mono" id="tr"></div></div>
+    <a class="vlink" href="versions.html">Versions</a>
+    <span class="ct mono" id="progress" aria-hidden="true">01 / 08</span>
   </header>
+  <nav class="dotnav" id="dotnav" aria-label="Jump to a screen"></nav>
 
   <main>
-    <!-- 1. HOOK -->
-    <section id="hook" class="hero">
-      <div class="wrap">
+    <!-- 1. COVER -->
+    <section id="hook" class="screen cover" data-part="Overview" style="--tint:#e9eefb">
+      <div class="cv-left">
         <p class="kicker">For college students and recent graduates · CS171 prototype</p>
-        <h1 class="site-title">Your first job,<br>in an uneven market.</h1>
-        <p class="site-dek">A little field guide to your degree, the hiring market, and where you might go next.</p>
-
-        <h2>One degree. Many possible paths.</h2>
-        <p class="lede">Headlines about the graduate job market usually turn on a single number. This page follows one recent graduate’s search from the market, to the map, to the longer history, to the degree, and finally to what a salary buys in different places.</p>
-        <p class="about-data"><strong>Where the data comes from:</strong> the Federal Reserve Bank of New York (outcomes by major and unemployment history), Indeed Hiring Lab (job postings by sector and state), and the U.S. Bureau of Economic Analysis (state price levels). Begin with the two rates below: holding a job and holding a job that needed a degree are different things, and they cannot be added together.</p>
-
-        <div class="hero-stats">
-          <figure class="stat">
-            <figcaption><strong id="kpi-unemp">5.6%</strong><span class="stat-label">unemployed</span></figcaption>
-            <svg id="dots-unemp" class="dots" role="img" aria-label="Pictogram: about 6 of 100 recent graduates in the labor force are unemployed"></svg>
-            <p>Of every 100 recent graduates <em>looking for or holding a job</em>, roughly 6 are out of work.</p>
-          </figure>
-          <figure class="stat">
-            <figcaption><strong id="kpi-under">42%</strong><span class="stat-label">underemployed</span></figcaption>
-            <svg id="dots-under" class="dots" role="img" aria-label="Pictogram: 42 of 100 employed recent graduates work in jobs that typically do not require a degree"></svg>
-            <p>Of every 100 recent graduates <em>who have a job</em>, 42 work in roles that typically do not require a degree.</p>
-          </figure>
-        </div>
-        <p class="source">U.S. recent graduates (ages 22–27 with a bachelor’s degree or higher), 2026 Q2, approximate published rates. Source: Federal Reserve Bank of New York, <em>The Labor Market for Recent College Graduates</em>.</p>
-        <p class="start-link"><a class="cta" href="#demand">Start with hiring trends <span aria-hidden="true">↓</span></a></p>
+        <h1 class="site-title">Your first job, in an <em>uneven</em> market.</h1>
+        <p class="site-dek">Headlines give one number for the graduate job market. Here are two, and why they can’t be added together.</p>
+        <p class="start-link"><a class="cta" href="#hiring">Start with hiring trends <span aria-hidden="true">↓</span></a></p>
       </div>
+      <div class="hero-stats">
+        <figure class="c stat" id="stat-unemp">
+          <figcaption><strong id="kpi-unemp">5.6%</strong><span class="stat-label">unemployed</span></figcaption>
+          <svg id="dots-unemp" class="dots" role="img" aria-label="Pictogram: about 6 of 100 recent graduates in the labor force are unemployed"></svg>
+          <p>Of every 100 recent graduates <em>looking for or holding a job</em>, roughly 6 are out of work.</p>
+        </figure>
+        <figure class="c stat" id="stat-under">
+          <figcaption><strong id="kpi-under">42%</strong><span class="stat-label">underemployed</span></figcaption>
+          <svg id="dots-under" class="dots" role="img" aria-label="Pictogram: 42 of 100 employed recent graduates work in jobs that typically do not require a degree"></svg>
+          <p id="stat-under-text">Of every 100 recent graduates <em>who have a job</em>, 42 work in roles that typically do not require a degree.</p>
+        </figure>
+      </div>
+      <p class="src">U.S. recent graduates (ages 22–27 with a bachelor’s degree or higher), 2026 Q2, approximate published rates. Data: Federal Reserve Bank of New York (outcomes by major, unemployment history), Indeed Hiring Lab (postings by sector and state), U.S. Bureau of Economic Analysis (state price levels). Each dot is one of 100 graduates.</p>
+      <div class="zone" data-label="Hiring by field"></div>
     </section>
 
-    <!-- 2. POSTINGS / DEMAND -->
-    <section id="demand" class="block">
-      <div class="wrap">
-        <p class="kicker">Part 1 of 6 · Hiring by field</p>
+    <!-- 2. HIRING BY FIELD: the story, one small chart per chapter, joined by a market line -->
+    <section id="hiring" class="screen story" data-part="Hiring" style="--tint:#eef5f2">
+      <header class="story-head">
+        <p class="kicker">Hiring by field</p>
         <h2>Hiring has rebounded in some fields and stalled in others</h2>
+        <p class="lead">Six short steps. Follow the line down the page.</p>
+      </header>
+      <div class="story-wrap" id="story-wrap">
+        <svg class="vline" id="vline" aria-hidden="true"></svg>
+        <article class="chap" data-i="0"><div class="c">
+          <span class="ctag">01 · The premise</span><h3>There is no single job market</h3><p>Since early 2020, hiring has pulled apart field by field. Each dot is one of the 47 occupation sectors Indeed tracks, placed by how its job postings have changed since February 2020.</p>
+          <div class="panel"><p class="plabel">ONE DOT PER JOB FIELD</p><div class="pills" data-for="0"></div><svg class="mini" id="mini-0" viewBox="0 0 780 330" role="img" aria-label="Strip chart: 47 sectors spread along the change in postings since February 2020"></svg></div>
+        </div></article>
+        <article class="chap" data-i="1"><div class="c">
+          <span class="ctag">02 · The split</span><h3>Winners and losers</h3><p id="step-split"></p>
+          <div class="panel"><p class="plabel">SAME DOTS · GREEN = MORE POSTINGS THAN FEB 2020, RED = FEWER</p><svg class="mini" id="mini-1" viewBox="0 0 780 330" role="img" aria-label="Strip chart of sectors coloured by whether postings are up or down"></svg></div>
+        </div></article>
+        <article class="chap" data-i="2"><div class="c">
+          <span class="ctag">03 · The average</span><h3>A misleading average</h3><p id="step-bench"></p>
+          <div class="panel"><p class="plabel">THE DASHED LINE IS THE NATIONAL FIGURE · WHERE DO SECTORS ACTUALLY SIT?</p><svg class="mini" id="mini-2" viewBox="0 0 780 330" role="img" aria-label="Strip chart with the national average marked and the few sectors near it highlighted"></svg></div>
+        </div></article>
+        <article class="chap" data-i="3"><div class="c">
+          <span class="ctag">04 · The extremes</span><h3>How far apart it gets</h3><p id="step-extremes"></p>
+          <div class="panel"><p class="plabel">THE STRONGEST AND WEAKEST SECTORS, HIGHLIGHTED</p><div class="follow" data-for="3"></div><svg class="mini" id="mini-3" viewBox="0 0 780 330" role="img" aria-label="Bars for the three strongest and three weakest sectors"></svg></div>
+        </div></article>
+        <article class="chap" data-i="4"><div class="c">
+          <span class="ctag">05 · The roads</span><h3>The same place, different roads</h3><p>Two sectors can reach today’s number by opposite routes: one that slumped and clawed back, another still sliding. Traced against the national line, the leaders and laggards have very different histories.</p>
+          <div class="panel"><p class="plabel">POSTINGS INDEX OVER TIME · DASHED LINE = FEB 2020 (100)</p><div class="follow" data-for="4"></div><svg class="mini" id="mini-4" viewBox="0 0 780 330" role="img" aria-label="Lines for the strongest sector, the weakest sector and all U.S. postings over time"></svg></div>
+        </div></article>
+        <article class="chap" data-i="5"><div class="c">
+          <span class="ctag">06 · The takeaway</span><h3>Dozens of markets, not one</h3><p>A headline about “the job market” averages over dozens of separate ones. For a graduate only a handful matter: the sectors their own field feeds into. Next, the same measure by place.</p>
+          <div class="panel"><p class="plabel">SECTORS LINKED TO THE MAJORS ON YOUR SHORTLIST · DASHED LINE = FEB 2020 (100)</p><svg class="mini" id="mini-5" viewBox="0 0 780 330" role="img" aria-label="Small multiples: twelve sectors and how their postings have moved"></svg></div>
+        </div></article>
+        <p class="story-src">Indeed Hiring Lab Job Postings Index (<code>hiring-lab/job_postings_tracker</code>): percent change in seasonally adjusted postings since February 1, 2020, seven-day trailing average. All experience levels, so it is broader hiring context, not a direct measure of entry-level hiring. Each dot is an occupation sector.</p>
+        <a class="vend" id="vend" href="#map">Next: Hiring by place ↓</a>
+      </div>
+    </section>
+
+    <!-- 2b. EXPLORE EVERY SECTOR (the original interactive charts) -->
+    <section id="demand" class="legacy" hidden aria-hidden="true">
+      <div class="stub"></div>
+      <div class="plot">
+        <div class="graphic-stack">
+          <div class="layer" id="dist-layer">
+            <div class="chart-box"><svg id="swarm-svg" role="img" aria-labelledby="swarm-title"><title id="swarm-title">Distribution of the change in Indeed job postings since February 2020 across 47 occupation sectors</title></svg></div>
+          </div>
+          <div class="layer" id="time-layer" hidden>
+            <div class="chart-box"><svg id="line-svg" role="img" aria-labelledby="line-title"><title id="line-title">Line chart of Indeed postings index over time for selected sectors compared with all U.S. postings</title></svg></div>
+          </div>
+        </div>
+      </div>
+      <div class="ui">
+        <div class="c title">
+          <p class="kicker">Explore · every sector</p>
+          <h2>All 47 sectors, one chart</h2>
+          <p class="step-card" style="margin:8px 0 0">Click a dot to follow that sector. Switch to <b>Over time</b> to see how it got here, against the national line.</p>
+          <div class="seg" id="demand-seg" role="group" aria-label="Chart view" style="margin-top:12px"><button type="button" class="seg-btn is-on" data-v="dist">Snapshot</button><button type="button" class="seg-btn" data-v="time">Over time</button></div>
+        </div>
+        <div class="stack">
+          <div class="c tags" id="tags-demand"></div>
+          <div class="c ctl">
+            <p class="note" id="line-note"></p>
+            <button type="button" class="ghost" id="clear-sectors">Clear selection</button>
+            <button type="button" class="ghost" data-open="dr-demand">Notes</button>
+          </div>
+        </div>
+      </div>
+      <p class="src" id="src-demand">Each dot is an occupation sector: its change in Indeed job postings since February 2020. Click a dot to follow it over time.</p>
+      <aside class="drawer" id="dr-demand" hidden aria-label="Notes">
+        <button type="button" class="dclose" aria-label="Close">×</button>
+        <h3>Summary and sources</h3>
         <p class="lead" id="demand-lead"></p>
+        <p class="source">Indeed Hiring Lab Job Postings Index (<code>hiring-lab/job_postings_tracker</code>): percent change in seasonally adjusted postings since February 1, 2020, seven-day trailing average. All experience levels, so it is broader hiring context, not a direct measure of entry-level hiring.</p>
+      </aside>
+      <div class="zone" data-label="By place"></div>
+    </section>
 
-        <div id="story-controls" class="chapter-nav" role="group" aria-label="Hiring story chapters">
-          <button type="button" class="ghost" id="chap-prev">← Previous</button>
-          <p id="chap-count" class="chap-count" role="status" aria-live="polite"></p>
-          <button type="button" class="ghost primary" id="chap-next">Next →</button>
-        </div><div class="scene" id="demand-scene">
-          <div class="scene-steps">
-            <div class="step" data-step="0">
-              <div class="step-card">
-                <p class="step-kicker">There is no single job market</p>
-                <p>Since early 2020, hiring has pulled apart field by field. Some sectors now post far more jobs than before the pandemic; others, far fewer. Each dot is one of the 47 occupation sectors Indeed tracks.</p>
-              </div>
-            </div>
-            <div class="step" data-step="1">
-              <div class="step-card">
-                <p class="step-kicker">Winners and losers</p>
-                <p id="step-split"></p>
-              </div>
-            </div>
-            <div class="step" data-step="2">
-              <div class="step-card">
-                <p class="step-kicker">A misleading average</p>
-                <p id="step-bench"></p>
-              </div>
-            </div>
-            <div class="step" data-step="3">
-              <div class="step-card">
-                <p class="step-kicker">The extremes</p>
-                <p id="step-extremes"></p>
-              </div>
-            </div>
-            <div class="step" data-step="4">
-              <div class="step-card">
-                <p class="step-kicker">The same place, different roads</p>
-                <p>Two sectors can reach today's number by opposite routes — one that slumped and clawed back, another still sliding. Traced over time against the national line, the leaders and the laggards turn out to have very different histories.</p>
-              </div>
-            </div>
-            <div class="step" data-step="5">
-              <div class="step-card">
-                <p class="step-kicker">Dozens of markets, not one</p>
-                <p>So a single headline about "the job market" averages over dozens of separate ones. For a graduate, only a handful matter — the sectors their own field feeds into, highlighted here for your shortlist.</p>
-              </div>
-            </div>
+    <!-- 3. MAP -->
+    <section id="map" class="screen rail" data-part="Map" style="--tint:#f7f1ec">
+      <div class="stub"></div>
+      <div class="plot plot-r"><div class="chart-box"><svg id="map-svg" role="img" aria-labelledby="map-title map-desc"><title id="map-title">Choropleth map of U.S. states by change in Indeed job postings since February 2020</title><desc id="map-desc">Each state is shaded by the percentage change in its job postings index since February 2020. A date slider recolors the map for earlier dates on a fixed color scale.</desc></svg></div></div>
+      <svg class="pin" viewBox="0 0 40 56" aria-hidden="true"><ellipse class="pin-sh" cx="20" cy="52" rx="9" ry="3"/><path class="pin-body" d="M20 2C10.6 2 3 9.4 3 18.6 3 31 20 50 20 50s17-19 17-31.400C37 9.400 29.400 2 20 2z"/><circle cx="20" cy="18.500" r="6.500" fill="#fff"/></svg>
+      <div class="zoomctl" role="group" aria-label="Map zoom"><button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button><button type="button" id="zoom-reset" aria-label="Reset zoom" title="Reset zoom">⟲</button><span>Drag to move<br>Ctrl + scroll</span></div>
+      <div class="map-hint" id="map-hint"><i></i>Click states on the map to compare them</div>
+      <div class="rail-col">
+        <div class="c title">
+          <p class="kicker">Hiring by place</p>
+          <h2>Where postings grew, and where they shrank</h2>
+          <p class="map-lead" id="map-lead"></p>
+        </div>
+        <div class="c ctl-card">
+          <div class="row2">
+            <select id="state-select" aria-label="Compare a state"><option value="">Compare a state…</option></select>
+            <div class="quick" role="group" aria-label="Quick picks"><button type="button" class="qp" id="qp-top">Top 3</button><button type="button" class="qp" id="qp-bot">Bottom 3</button></div>
           </div>
-
-          <div class="scene-graphic">
-            <div class="graphic-inner">
-              <div class="graphic-stack">
-                <div class="layer" id="dist-layer">
-                  <p class="sub">Change in job postings since February 2020, by occupation sector.</p>
-                  <div class="chart-box"><svg id="swarm-svg" role="img" aria-labelledby="swarm-title"><title id="swarm-title">Distribution of the change in Indeed job postings since February 2020 across 47 occupation sectors</title></svg></div>
-                </div>
-                <div class="layer" id="time-layer" hidden>
-                  <p class="sub">Postings index, February 2020 = 100. Weekly.</p>
-                  <div class="chart-box"><svg id="line-svg" role="img" aria-labelledby="line-title"><title id="line-title">Line chart of Indeed postings index over time for selected sectors compared with all U.S. postings</title></svg></div>
-                  <p class="note" id="line-note"></p>
-                  <button type="button" class="ghost" id="clear-sectors">Clear selection</button>
-                </div>
-              </div>
-            </div>
+          <div class="map-date">
+            <label for="date-slider">Postings as of <strong id="date-label"></strong></label>
+            <div class="sl-row"><button type="button" class="play" id="date-play" aria-label="Play the recovery from February 2020">▶</button><input type="range" id="date-slider" min="0" max="0" value="0" step="1" aria-label="Date"></div>
+          </div>
+        </div>
+        <div class="c detail">
+          <div class="panel-head"><h3>Selected states</h3><span class="ph-btns"><button type="button" class="ghost" id="expand-trend" hidden>⤢ Expand</button><button type="button" class="ghost" id="clear-states">Clear</button></span></div>
+          <div id="map-empty" class="empty">Nothing selected yet. Click a state on the map, or use the quick picks, to see how recoveries pulled apart.</div>
+          <div id="trend-wrap" hidden>
+            <div class="chart-box"><svg id="trend-svg" role="img" aria-labelledby="trend-title"><title id="trend-title">Line chart of the postings index over time for the selected states against the national benchmark</title></svg></div>
+            <div id="trend-legend" class="chips"></div>
           </div>
         </div>
       </div>
-    </section>
-
-    <!-- 5. MAP -->
-    <section id="map" class="block map-section">
-      <div class="wrap">
-        <p class="kicker">Part 2 of 6 · Hiring by place</p>
-        <h2>Where postings grew, and where they shrank</h2>
-        <p class="bridge">That was hiring by field. The same measure, the change in Indeed postings since February 2020, now runs state by state.</p>
-        <p class="lead" id="map-lead"></p>
-
-        <div class="map-grid">
-          <div class="map-col">
-            <div class="map-controls">
-              <label class="adder">Jump to a state
-                <select id="state-select"><option value="">Choose a state…</option></select>
-              </label>
-              <div class="map-date">
-                <label for="date-slider">Postings as of <strong id="date-label"></strong></label>
-                <input type="range" id="date-slider" min="0" max="0" value="0" step="1" aria-label="Date">
-              </div>
-            </div>
-            <div class="chart-box"><svg id="map-svg" role="img" aria-labelledby="map-title map-desc"><title id="map-title">Choropleth map of U.S. states by change in Indeed job postings since February 2020</title><desc id="map-desc">Each state is shaded by the percentage change in its job postings index since February 2020. A date slider recolors the map for earlier dates on a fixed color scale.</desc></svg></div>
-            <div id="map-legend" class="map-legend" aria-hidden="true"></div>
-            <p class="how">Color shows the percentage change in Indeed job postings since February 2020, on a scale fixed across all dates. <strong>Higher growth does not mean more total jobs</strong> — a small state growing fast can still post far fewer jobs than a large state that shrank.</p>
-          </div>
-          <div class="map-col detail-col">
-            <div class="panel detail-panel">
-              <div class="panel-head"><h3>Selected states</h3><button type="button" class="ghost" id="clear-states">Clear</button></div>
-              <div id="map-empty" class="empty">No states selected. Choose a few to see how their recoveries pulled apart from the national trend, and from each other.</div>
-              <div id="trend-wrap" hidden>
-                <p class="sub">Postings index over time, February 2020 = 100. Weekly.</p>
-                <div class="chart-box"><svg id="trend-svg" role="img" aria-labelledby="trend-title"><title id="trend-title">Line chart of the postings index over time for the selected states against the national benchmark</title></svg></div>
-                <ul id="trend-legend" class="trend-legend"></ul>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div class="c map-key"><div id="map-legend" class="map-legend" aria-hidden="true"></div></div>
+      <p class="src">Change in Indeed job postings since February 2020, by state. A state growing fast can still post fewer total jobs than a large state that shrank. <button type="button" class="linkbtn" data-open="dr-map">Notes</button></p>
+      <aside class="drawer" id="dr-map" hidden aria-label="Notes">
+        <button type="button" class="dclose" aria-label="Close">×</button>
+        <h3>How to read this map, and sources</h3>
+        <p class="how">Color shows the percentage change in Indeed job postings since February 2020, on a scale fixed across all dates. <strong>Higher growth does not mean more total jobs</strong> — a small state growing fast can still post far fewer total jobs than a large state that shrank.</p>
         <p class="source">Indeed Hiring Lab Job Postings Index by state (<code>state_job_postings_us.csv</code>), seasonally adjusted, February 1 2020 = 100. All experience levels, so a proxy for entry-level hiring, not a measure of it. State trends and sector trends are separate series; this map does not break postings down by industry within a state.</p>
-      </div>
+      </aside>
+      <div class="zone" data-label="Graduate unemployment"></div>
     </section>
 
-<section id="history" class="block"><div class="wrap"><p class="kicker">Part 3 of 6 · The longer view</p><h2>What kind of market are you graduating into?</h2>
-<p class="bridge"><strong>The measure changes here.</strong> The first two charts used job postings, which track what employers advertise. This chart shows unemployment, which tracks recent graduates in the labor force who are out of work. The two can move apart, so read them as separate signals.</p>
-<p class="lead">Read recent-graduate unemployment over time. These national figures cover all majors together; they cannot show the history of a specific major.</p><div class="panel"><p id="history-status"></p><p id="history-readout" class="readout"></p><div id="history-chart"></div><p id="history-live" class="sr" aria-live="polite"></p><details class="data-drawer"><summary>Read the historical values</summary><div class="table-scroll" id="history-table"></div></details><a href="https://www.newyorkfed.org/research/college-labor-market">NY Fed source and definitions ↗</a></div></div></section>
+    <!-- 4. UNEMPLOYMENT HISTORY -->
+    <section id="history" class="screen" data-part="Unemployment" style="--tint:#edf1f8">
+      <div class="stub"></div>
+      <div class="plot"><div id="history-chart"></div></div>
+      <div class="ui">
+        <div class="c title">
+          <p class="kicker">Graduate unemployment · 1990 to now</p>
+          <h2>Out of work after graduating: a history</h2>
+          <p class="hl-lead">A new measure: the share of recent graduates who are out of work, not job postings. The two can move apart.</p>
+          <p class="sr" id="history-lead"></p>
+        </div>
+        <div class="c stats">
+          <div class="st-row" id="tags-history"></div>
+          <button type="button" class="ghost" data-open="dr-history">Data table</button>
+          <p id="history-readout" class="sr"></p>
+          <p id="history-live" class="sr" aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="src" id="history-status"></p>
+      <aside class="drawer" id="dr-history" hidden aria-label="Historical values">
+        <button type="button" class="dclose" aria-label="Close">×</button>
+        <h3>Read the historical values</h3>
+        <div class="table-scroll" id="history-table"></div>
+        <p class="source"><a href="https://www.newyorkfed.org/research/college-labor-market">NY Fed source and definitions ↗</a></p>
+      </aside>
+      <div class="zone" data-label="Your degree"></div>
+    </section>
 
-    <!-- 3. DEGREE FIT -->
-    <section id="fit" class="block alt">
-      <div class="wrap">
-        <p class="kicker">Part 4 of 6 · Your degree</p>
-        <h2>Degree fit varies across majors</h2>
-        <p class="bridge">Now from the market to the graduate. These outcomes come from the same New York Fed source as the unemployment history, but they are a single 2024 snapshot by major, not a time series.</p>
-        <p class="lead" id="fit-lead"></p>
-
-        <div class="panel">
-          <div class="controls">
-            <div class="seg" role="group" aria-label="Horizontal axis">
-              <button type="button" class="seg-btn is-on" data-x="under" aria-pressed="true">Degree fit (underemployment)</button>
-              <button type="button" class="seg-btn" data-x="unemp" aria-pressed="false">Finding any job (unemployment)</button>
+    <!-- 5. DEGREE FIT -->
+    <section id="fit" class="screen" data-part="Majors" style="--tint:#f4f0f8">
+      <div class="stub"></div>
+      <div class="plot"><div class="chart-box"><svg id="fit-svg" role="img" aria-labelledby="fit-title fit-desc"><title id="fit-title">Early-career pay against graduate outcomes for 73 majors</title><desc id="fit-desc">Scatter plot with one dot per major. Vertical position is median early-career wage. Horizontal position is the underemployment rate or the unemployment rate, depending on the selected toggle.</desc></svg></div></div>
+      <div class="ui">
+        <div class="c title">
+          <p class="kicker">Degree fit · 73 majors</p>
+          <h2>Degree fit varies across majors</h2>
+          <div class="seg big" role="group" aria-label="What to compare">
+            <button type="button" class="seg-btn is-on" data-x="under" aria-pressed="true">Using your degree</button>
+            <button type="button" class="seg-btn" data-x="unemp" aria-pressed="false">Finding any job</button>
+          </div>
+          <p class="fit-read" id="fit-reading"></p>
+          <p class="sr" id="fit-lead"></p>
+        </div>
+        <div class="stack">
+          <div class="c ctl fit-ctl">
+            <div class="tb-row">
+              <div class="sbox"><input id="major-find" type="search" role="combobox" aria-expanded="false" aria-controls="fit-results" placeholder="Search or pick a major to compare…" autocomplete="off" aria-label="Search majors"><div id="fit-results" class="sdrop" role="listbox" hidden></div></div>
+              <div class="fsel"><button type="button" id="field-btn" aria-haspopup="listbox" aria-expanded="false"><i class="fdot"></i><span id="field-label">All fields</span><b>▾</b></button><div id="field-menu" class="fmenu" role="listbox" hidden></div></div>
+              <button type="button" class="ghost" data-open="dr-fit">Browse all 73</button>
             </div>
-            <label class="adder">Add a major to your shortlist
-              <select id="major-select"><option value="">Choose a major…</option></select>
+            <div class="sl-line"><span class="fc-h"><span>Shortlist</span> <span id="fit-count" class="fc-n"></span></span><div id="fit-picks" class="chips"></div></div>
+            <select id="major-select" hidden aria-hidden="true"><option value="">Choose a major…</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="fit-key"><span class="fk-l">Dot color = field · click to focus</span><div id="fit-legend" class="fl-grid" role="group" aria-label="Focus the chart on one field of study"></div></div>
+      <p class="src">Each dot is a major. Dashed lines show the all-majors benchmark. Recent graduates, ages 22–27; early-career wages are medians for full-time workers with a bachelor’s degree only. 2024 data, released February 2026. Source: Federal Reserve Bank of New York (American Community Survey via IPUMS).</p>
+      <aside class="drawer drawer-list" id="dr-fit" hidden aria-label="All majors">
+        <button type="button" class="dclose" aria-label="Close">×</button>
+        <h3>Browse all 73 majors</h3>
+        <input id="major-search" type="search" placeholder="Search a major…" aria-label="Search a major">
+        <div class="sortbar" id="major-sorts" role="group" aria-label="Sort by"><button type="button" data-s="major" class="is-on">A–Z</button><button type="button" data-s="pay">Highest pay</button><button type="button" data-s="fit">Best degree fit</button><button type="button" data-s="job">Fewest unemployed</button></div>
+        <p id="major-count" role="status" class="mcount"></p>
+        <p class="mkey"><s></s> tick = all-majors average. Green is better than average, red is worse.</p>
+        <ul id="major-list" class="mlist"></ul>
+        <p class="source">Hover a row to find its dot on the chart. Click a row to add it to, or remove it from, your shortlist. NY Fed, 2024. Underemployment is among employed graduates; unemployment is among the labor force, so the two rates have different denominators.</p>
+      </aside>
+      <div class="zone" data-label="Your shortlist"></div>
+    </section>
+
+    <!-- 6. SHORTLIST -->
+    <section id="shortlist" class="screen sl-screen" data-part="Shortlist" style="--tint:#f3f1ea">
+      <div class="stub"></div>
+      <div class="sl-wrap">
+        <div class="sl-top">
+          <div class="c title">
+            <p class="kicker">Putting it together</p>
+            <h2>Compare your shortlist</h2>
+            <p class="lead">Each major against the all-majors average and the hiring in its linked sectors.</p>
+          </div>
+          <div class="c three three-h">
+            <div class="q"><span class="q-num">1</span><div><h3>Degree fit</h3><p>Does the work actually use the degree?</p><span class="q-tag live">Majors, above</span></div></div>
+            <div class="q"><span class="q-num">2</span><div><h3>Location</h3><p>Is the job somewhere you can live?</p><span class="q-tag live">Map above · costs next</span></div></div>
+            <div class="q"><span class="q-num">3</span><div><h3>Experience</h3><p>Do the experience requirements fit a new graduate?</p><span class="q-tag soon">In progress</span></div></div>
+          </div>
+          <div class="c sl-tools">
+            <label class="adder">Add a major
+              <select id="shortlist-select"><option value="">Choose a major…</option></select>
             </label>
+            <button type="button" class="ghost" id="clear-majors">Clear all</button>
+            <p id="shortlist-msg" class="note" role="status" aria-live="polite"></p>
           </div>
-          <div id="fit-legend" class="legend" role="group" aria-label="Filter by field of study"></div>
-          <div class="chart-box">
-            <svg id="fit-svg" role="img" aria-labelledby="fit-title fit-desc"><title id="fit-title">Early-career pay against graduate outcomes for 73 majors</title><desc id="fit-desc">Scatter plot with one dot per major. Vertical position is median early-career wage. Horizontal position is the underemployment rate or the unemployment rate, depending on the selected toggle.</desc></svg>
-          </div>
-          <p class="how">Each dot is a major. Use the menu to shortlist a major; use the table below to read exact values. Dashed lines show the all-majors benchmark.</p>
-          <p class="reading" id="fit-reading"></p><details class="data-drawer"><summary>Explore all 73 majors as a searchable table</summary>
-<label for="major-search">Search a major</label><input id="major-search" type="search" placeholder="Try computer science or government…">
-<label for="major-sort">Sort by</label><select id="major-sort"><option value="major">Major A–Z</option><option value="wage_early_career">Highest early-career pay</option><option value="underemployment_rate">Lowest underemployment</option><option value="unemployment_rate">Lowest unemployment</option></select>
-<p id="major-count" role="status"></p><div class="table-scroll" tabindex="0" aria-label="Major outcomes table"><table><caption>NY Fed major outcomes · 2024 · rates have different denominators</caption><thead><tr><th scope="col">Major</th><th scope="col">Unemployment</th><th scope="col">Underemployment</th><th scope="col">Early-career pay</th><th scope="col">Mid-career pay</th></tr></thead><tbody id="major-rows"></tbody></table></div></details>
         </div>
-        <p class="source">Recent graduates, ages 22–27. Wages are medians for full-time workers with a bachelor’s degree only. 2024 data, released February 2026. Source: Federal Reserve Bank of New York (American Community Survey via IPUMS).</p>
-      </div>
-    </section>
-
-    <!-- 4. NOVEL VIEW / SHORTLIST -->
-    <section id="shortlist" class="block">
-      <div class="wrap">
-        <p class="kicker">Part 5 of 6 · Putting it together</p>
-        <h2>Match the headline to your search</h2>
-        <p class="lead">Each major you shortlist appears here, measured against the average across all majors and against demand in the occupation sectors it feeds. Three questions are worth asking before reading too much into any headline: whether the work uses the degree, whether the job is somewhere you can live, and whether a new graduate can get in at entry level.</p>
-
-        <div class="panel">
-          <div class="panel-head">
-            <h3>Degree-to-demand view</h3>
-            <div class="panel-actions">
-              <label class="adder">Add another major
-                <select id="shortlist-select"><option value="">Choose a major…</option></select>
-              </label>
-              <button type="button" class="ghost" id="clear-majors">Clear shortlist</button>
-            </div>
-          </div>
-          <p id="shortlist-msg" class="note" role="status" aria-live="polite"></p>
-          <div id="shortlist-empty" class="empty" hidden>No majors selected yet. Use the menu above to add one, or click dots in the degree-fit chart.</div>
+        <div class="scroll-area sl-scroll">
+          <div id="shortlist-empty" class="empty c" hidden>No majors yet. Add one above, or click dots in the degree chart.</div>
           <div id="shortlist-cards" class="sl-grid"></div>
-          <p class="how">Bars show each major’s gap to the all-major average — <span class="swatch good"></span> better than average, <span class="swatch bad"></span> worse. Linked sectors are our editorial match to Indeed’s occupation sectors, not a measured career path (see Data notes).</p>
         </div>
-
-        <div class="three">
-          <div class="q"><span class="q-num">1</span><div><h3>Degree fit</h3><p>Does the work actually use the degree?</p><span class="q-tag live">Majors, above</span></div></div>
-          <div class="q"><span class="q-num">2</span><div><h3>Location</h3><p>Is the job somewhere you can live?</p><span class="q-tag live">Map above · costs below</span></div></div>
-          <div class="q"><span class="q-num">3</span><div><h3>Experience</h3><p>Do the experience requirements fit a new graduate?</p><span class="q-tag soon">In progress</span></div></div>
-        </div>
+        <p class="how">Bars grow right when a major beats the all-majors average, <span class="swatch good"></span> better, and left when it falls short, <span class="swatch bad"></span> worse. Linked sectors are our editorial match to Indeed’s occupation sectors, not a measured career path (see Data notes).</p>
       </div>
+      <div class="zone" data-label="Living costs"></div>
     </section>
 
-<section id="living" class="block alt"><div class="wrap"><p class="kicker">Part 6 of 6 · A place to land</p><h2>The same salary can feel different elsewhere.</h2><p class="bridge">Postings show where employers are hiring. Price levels show how far a salary goes once you get there.</p><p class="lead">Compare a hypothetical salary using state price levels. This is purchasing-power context, not a personal budget or a prediction of your local salary.</p><div class="panel"><label for="salary">Hypothetical annual salary: <strong id="salary-label">$60,000</strong></label><input id="salary" type="range" min="30000" max="120000" step="1000" value="60000"><div id="living-status" role="status"></div><div id="living-results" class="living-results"></div><p class="source">BEA Regional Price Parities, all items. U.S. average = 100. Equivalent purchasing power = hypothetical salary ÷ (RPP / 100). State averages cannot capture a particular household’s costs.</p><a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA source and downloads ↗</a></div></div></section>
+    <!-- 7. LIVING COSTS -->
+    <section id="living" class="screen" data-part="Living costs" style="--tint:#eef3f6">
+      <div class="stub"></div>
+      <div class="ui">
+        <div class="c title">
+          <p class="kicker">Cost of living · A place to land</p>
+          <h2>The same salary can feel different elsewhere.</h2>
+          <p class="lead">Postings show where employers are hiring; price levels show how far a salary goes once you get there. This is purchasing-power context, not a personal budget or a prediction of your local salary.</p>
+        </div>
+        <div class="c liv-ctl">
+          <label for="salary">Hypothetical annual salary <strong id="salary-label">$60,000</strong></label>
+          <input id="salary" type="range" min="30000" max="120000" step="1000" value="60000">
+          <div id="living-status" role="status"></div>
+        </div>
+      </div>
+      <div id="living-results" class="living-results"></div>
+      <p class="src">BEA Regional Price Parities, all items. U.S. average = 100. Equivalent purchasing power = hypothetical salary ÷ (RPP / 100). State averages cannot capture a particular household’s costs. <a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA source and downloads ↗</a></p>
+      <div class="zone" data-label="Data notes"></div>
+    </section>
 
-    <!-- 7. DATA NOTES -->
-    <section id="data" class="block">
-      <div class="wrap">
+    <!-- 8. DATA NOTES -->
+    <section id="data" class="screen notes-screen" data-part="Data" style="--tint:#f6f5f2">
+      <div class="stub"></div>
+      <div class="c notes-card">
         <h2>Data notes</h2>
         <dl class="notes">
           <dt>Outcomes by major</dt>
@@ -246,13 +301,11 @@
           <dt>Headline rates</dt>
           <dd>The 5.6% and 42% figures are the approximate published 2026 Q2 values. The unemployment rate is a share of graduates in the labor force. The underemployment rate is a share of employed graduates.</dd>
         </dl>
+        <p class="foot-line">CS171 Fall 2026 · Aileen Pineda, Avery Kim, Hui Tian Huang · built with D3.js v7 · <a href="versions.html">Versions</a></p>
       </div>
+      <div class="zone" data-label="Back to the top"></div>
     </section>
   </main>
-
-  <footer class="foot">
-    <div class="wrap">CS171 Fall 2026 · Aileen Pineda, Avery Kim, Hui Tian Huang · Prototype V1, built with D3.js v7</div>
-  </footer>
 
   <div id="tip" class="tip" role="status" aria-live="polite" hidden></div>
 
@@ -260,5 +313,7 @@
   <script src="lib/topojson-client.min.js"></script>
   <script src="js/main.js"></script>
   <script src="js/studio.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/hiring.js"></script>
 </body>
 </html>

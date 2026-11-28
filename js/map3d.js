@@ -51,8 +51,15 @@
       const keep = big.filter((r, i) => Math.sign(area(r)) === sign && (i === 0 || Math.abs(area(r)) > 14));
       return keep.map(r => { const out = [r[0]]; for (let i = 1; i < r.length; i++) { const p = out[out.length - 1]; if (Math.hypot(r[i][0] - p[0], r[i][1] - p[1]) >= 1.4) out.push(r[i]); } return out.length > 3 ? out : r; });
     }
-    const GROUND = new THREE.Color(0xd9d6cf), GROUND_HOVER = new THREE.Color(0xe9e6df);
-    const borderMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95 });
+    /* light and dark palettes for the scene; applyTheme() copies the right one into the shared colours below */
+    const THEMES = {
+      light: { ground: 0xd9d6cf, groundHover: 0xe9e6df, border: 0xffffff, mark: 0xffffff, markEdge: 0x9aa3ad, capText: "#0e1420", capHalo: "rgba(255,255,255,0.9)", plane: 0xffffff, planeOp: 0.26, frame: 0x0e1420, frameOp: 0.3, ruler: 0x5d6677, shell: 0x000000, up: "#0f7a6c", dn: "#e04a2e", pale: "#cfd8d4", dim: [0.86, 0.86, 0.86] },
+      dark:  { ground: 0x273046, groundHover: 0x36415c, border: 0x0f141f, mark: 0x182030, markEdge: 0x66728c, capText: "#f1f4fa", capHalo: "rgba(15,20,31,0.92)", plane: 0xaec0ff, planeOp: 0.12, frame: 0xffffff, frameOp: 0.34, ruler: 0xaab4c7, shell: 0xffffff, up: "#2fd0ad", dn: "#ff6a4a", pale: "#46526b", dim: [0.2, 0.25, 0.33] }
+    };
+    let dark = document.documentElement.dataset.theme === "dark", TH = dark ? THEMES.dark : THEMES.light;
+    const GROUND = new THREE.Color(TH.ground), GROUND_HOVER = new THREE.Color(TH.groundHover);
+    const uDimC = { value: new THREE.Vector3(...TH.dim) };
+    const borderMat = new THREE.LineBasicMaterial({ color: TH.border, transparent: true, opacity: 0.95 });
 
     const states = [], pickables = [], nodes = [];
     statesFC.features.forEach(f => {
@@ -80,17 +87,17 @@
     /* ---- pillars: a hexagon marker on the ground, and a column that rises from it ---- */
     const colGeo = new THREE.CylinderGeometry(R, R, 1, 6);
     const markGeo = new THREE.CylinderGeometry(R * 1.5, R * 1.5, 0.04, 6);
-    const markMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 });
-    const markEdge = new THREE.LineBasicMaterial({ color: 0x9aa3ad, transparent: true, opacity: 0.8 });
+    const markMat = new THREE.MeshBasicMaterial({ color: TH.mark, transparent: true, opacity: 0.92 });
+    const markEdge = new THREE.LineBasicMaterial({ color: TH.markEdge, transparent: true, opacity: 0.8 });
     const vert = "varying vec3 vN; varying float vT; void main(){ vN = normalize(normalMatrix * normal); vT = position.y + 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
-    const frag = "uniform vec3 uColor; uniform float uHover; uniform float uDim; varying vec3 vN; varying float vT;" +
-      "void main(){ vec3 base = mix(uColor * 0.78, mix(uColor, vec3(1.0), 0.5), vT); base = mix(base, vec3(0.86), uDim * 0.62);" +
+    const frag = "uniform vec3 uColor; uniform float uHover; uniform float uDim; uniform vec3 uDimC; varying vec3 vN; varying float vT;" +
+      "void main(){ vec3 base = mix(uColor * 0.78, mix(uColor, vec3(1.0), 0.5), vT); base = mix(base, uDimC, uDim * 0.62);" +
       "float l = 0.6 + 0.42 * max(dot(normalize(vN), normalize(vec3(-0.4, 0.8, 0.5))), 0.0);" +
       "gl_FragColor = vec4(base * l + vec3(uHover * 0.18), 1.0); }";
     function labelTexture(text) {                           // the abbreviation, printed on top of the column
       const c = document.createElement("canvas"); c.width = c.height = 128;
       const g = c.getContext("2d"); g.font = "800 68px Inter, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.lineWidth = 10; g.strokeStyle = "rgba(255,255,255,0.9)"; g.strokeText(text, 64, 68); g.fillStyle = "#0e1420"; g.fillText(text, 64, 68);
+      g.lineWidth = 10; g.strokeStyle = TH.capHalo; g.strokeText(text, 64, 68); g.fillStyle = TH.capText; g.fillText(text, 64, 68);
       const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
     }
     const capGeo = new THREE.PlaneGeometry(1, 1); capGeo.rotateX(-Math.PI / 2);
@@ -98,27 +105,28 @@
       const n = nodeBy.get(c.a); c.x = wx(n.x); c.z = wz(n.y); c.cur = 0.05; c.tgt = 0.05;
       const mark = new THREE.Mesh(markGeo, markMat); mark.position.set(c.x, 0.02, c.z); scene.add(mark);
       const edge = new THREE.LineSegments(new THREE.EdgesGeometry(markGeo), markEdge); edge.position.copy(mark.position); scene.add(edge);
-      c.mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: { uColor: { value: new THREE.Color(0x888888) }, uHover: { value: 0 }, uDim: { value: 0 } } }); c.dim = 0; c.dimT = 0;
+      c.mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: { uColor: { value: new THREE.Color(0x888888) }, uHover: { value: 0 }, uDim: { value: 0 }, uDimC: uDimC } }); c.dim = 0; c.dimT = 0;
       c.mesh = new THREE.Mesh(colGeo, c.mat); c.mesh.position.set(c.x, 0.06, c.z); c.mesh.scale.y = 0.05; c.mesh.userData.abbr = c.a; scene.add(c.mesh);
       c.cap = new THREE.Mesh(capGeo, new THREE.MeshBasicMaterial({ map: labelTexture(c.a), transparent: true, depthWrite: false })); c.cap.scale.set(R * 2.3, 1, R * 2.3); c.cap.renderOrder = 6; scene.add(c.cap);
-      c.shellMat = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide });      // selection outline: a larger shell behind the column
+      c.shellMat = new THREE.MeshBasicMaterial({ color: TH.shell, side: THREE.BackSide });      // selection outline: a larger shell behind the column
       c.shell = new THREE.Mesh(colGeo, c.shellMat); c.shell.visible = false; scene.add(c.shell);
       pickables.unshift(c.mesh);                           // columns come first, so a column wins over the ground behind it
     });
     const byA = new Map(states.map(c => [c.a, c]));
-    const UPc = new THREE.Color("#0f7a6c"), DNc = new THREE.Color("#e04a2e"), PALE = new THREE.Color("#cfd8d4");
+    const UPc = new THREE.Color(TH.up), DNc = new THREE.Color(TH.dn), PALE = new THREE.Color(TH.pale);
     const valueColor = idx => { const t = Math.min(1, Math.abs(idx - 100) / 45), c = (idx >= 100 ? UPc : DNc).clone(); return PALE.clone().lerp(c, 0.4 + 0.6 * t); };   // saturates sooner, so moderate changes still read clearly
 
     /* ---- the 100 level, and a height ruler in the front-left corner ---- */
     const W = MW * K, D = MH * K;
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.04, D * 1.06), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide }));
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.04, D * 1.06), new THREE.MeshBasicMaterial({ color: TH.plane, transparent: true, opacity: TH.planeOp, depthWrite: false, side: THREE.DoubleSide }));
     plane.rotation.x = -Math.PI / 2; plane.position.y = BASE; plane.renderOrder = 5; scene.add(plane);
     const hw = W * 0.52, hd = D * 0.53;
-    scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([x, z]) => new THREE.Vector3(x, BASE, z))), new THREE.LineBasicMaterial({ color: 0x0e1420, transparent: true, opacity: 0.3 })));
+    const frameMat = new THREE.LineBasicMaterial({ color: TH.frame, transparent: true, opacity: TH.frameOp });
+    scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([x, z]) => new THREE.Vector3(x, BASE, z))), frameMat));
     const AX = { x: -hw + 0.3, z: hd - 0.15 }, TICKS = [50, 100, 150, 200];
     const axPts = [new THREE.Vector3(AX.x, 0, AX.z), new THREE.Vector3(AX.x, 200 * HS, AX.z)];
     TICKS.forEach(t => axPts.push(new THREE.Vector3(AX.x, t * HS, AX.z), new THREE.Vector3(AX.x + 0.18, t * HS, AX.z)));
-    scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(axPts), new THREE.LineBasicMaterial({ color: 0x5d6677 })));
+    let rulerMat; scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(axPts), rulerMat = new THREE.LineBasicMaterial({ color: TH.ruler })));
     const axLabels = TICKS.map(t => { const n = document.createElement("div"); n.className = "ax3d" + (t === 100 ? " base" : ""); n.textContent = t === 100 ? "100 = Feb 2020" : String(t); axLayer.appendChild(n); return { t, n }; });
 
     /* ---- camera: orbit around the middle of the map ---- */
@@ -255,7 +263,18 @@
       e.preventDefault(); goal.zoom = Math.max(0.5, Math.min(1.6, goal.zoom * Math.exp(e.deltaY * 0.0015))); request();
     }, { passive: false });
 
+    /* switch palettes when the reader flips light / dark */
+    function applyTheme() {
+      dark = document.documentElement.dataset.theme === "dark"; TH = dark ? THEMES.dark : THEMES.light;
+      GROUND.set(TH.ground); GROUND_HOVER.set(TH.groundHover); uDimC.value.set(...TH.dim);
+      borderMat.color.set(TH.border); markMat.color.set(TH.mark); markEdge.color.set(TH.markEdge);
+      plane.material.color.set(TH.plane); plane.material.opacity = TH.planeOp; frameMat.color.set(TH.frame); frameMat.opacity = TH.frameOp; rulerMat.color.set(TH.ruler);
+      UPc.set(TH.up); DNc.set(TH.dn); PALE.set(TH.pale);
+      states.forEach(c => { c.shellMat.color.set(TH.shell); c.cap.material.map.dispose(); c.cap.material.map = labelTexture(c.a); c.cap.material.needsUpdate = true; });
+      restyle();
+    }
     return {
+      setTheme: applyTheme,
       update() { restyle(); },
       show() {
         container.hidden = false; resize();

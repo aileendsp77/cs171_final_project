@@ -17,7 +17,7 @@
     "Business": "#C9A227",
     "Education": "#CC79A7",
     "Social Sciences & Policy": "#7F6AB8",
-    "Arts & Humanities": "#4D4D4D"
+    "Arts & Humanities": "#8a93a3"
   };
   const LINE_COLORS = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#B8860B", "#7F6AB8", "#17A2B8", "#8C564B"];
   const AGG = "All US postings";
@@ -106,7 +106,7 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // 100 dots = 100 graduates. paint(n, colour, animate) colours the first n dots (n may be fractional).
   function drawDots(sel, id) {
-    const size = 380, cell = size / 10, r = cell * 0.36, GREY = "#d6d2c9";
+    const size = 380, cell = size / 10, r = cell * 0.36, GREY = "var(--dot)";
     sel.attr("viewBox", `0 0 ${size} ${size}`);
     const gr = sel.append("defs").append("linearGradient").attr("id", id);
     const stops = [0, 1, 2, 3].map(() => gr.append("stop"));
@@ -176,7 +176,7 @@
   // Both grids fill in on load, one after the other, and the rates count up.
   function initHero(H) {
     initTitleFlap();
-    const RUST = "#b3402a", TEAL = "#0f7a6c";
+    const RUST = "var(--dn)", TEAL = "var(--up)";
     const unemp = drawDots(d3.select("#dots-unemp"), "grad-unemp");
     const under = drawDots(d3.select("#dots-under"), "grad-under");
     d3.select("#kpi-unemp").text(H.unemployment_pct + "%");
@@ -236,7 +236,7 @@
     const introText = g.append("text").attr("class", "axis-title").attr("x", iw / 2).attr("y", ih / 2 - 118).attr("text-anchor", "middle").style("font-size", "16px").style("font-weight", 700).text("73 majors, one dot each").style("opacity", gridMode ? 1 : 0);
     function hl(name) {
       const d = name && byName.get(name), pos = d && (gridMode ? gridPos.get(name) : [x(d[XDEF[state.xMode].key]), y(d.wage_early_career)]);
-      hoverG.selectAll("circle").data(pos ? [pos] : []).join("circle").attr("cx", p => p[0]).attr("cy", p => p[1]).attr("r", 14).attr("fill", "none").attr("stroke", "#2a4fd6").attr("stroke-width", 2.5);
+      hoverG.selectAll("circle").data(pos ? [pos] : []).join("circle").attr("cx", p => p[0]).attr("cy", p => p[1]).attr("r", 14).attr("fill", "none").attr("stroke", "var(--acc)").attr("stroke-width", 2.5);
     }
 
     const groups = D.meta.field_groups;
@@ -305,14 +305,14 @@
       );
       pts.attr("aria-pressed", d => sel.has(d.major))
         .attr("aria-label", d => `${d.major}, ${d.field_group}. Underemployed ${fmt1(d.underemployment_rate)} percent, unemployed ${fmt1(d.unemployment_rate)} percent, early-career pay ${money(d.wage_early_career)}.`)
-        .attr("fill", d => gridMode ? "#cfd3dc" : FIELD_COLORS[d.field_group])
-        .attr("stroke", d => sel.has(d.major) ? "#fff" : state.focus.includes(d.major) ? "#111" : "#fff")
+        .attr("fill", d => gridMode ? "var(--dot)" : FIELD_COLORS[d.field_group])
+        .attr("stroke", d => sel.has(d.major) ? "var(--paper)" : state.focus.includes(d.major) ? "var(--ink)" : "var(--paper)")
         .attr("stroke-width", d => sel.has(d.major) ? 2 : state.focus.includes(d.major) ? 2.5 : 1.2)
         .style("opacity", d => state.isolate ? (d.field_group === state.isolate ? 0.95 : (sel.has(d.major) ? 0.35 : 0.08)) : (state.focus.length && !state.focus.includes(d.major) && !sel.has(d.major)) ? 0.5 : 0.9)
         .style("pointer-events", d => state.isolate && d.field_group !== state.isolate ? "none" : null);
       (morph ? pts.transition().delay((d, i) => i * 6).duration(1100).ease(d3.easeCubicInOut) : T(pts))
         .attr("cx", d => gridMode ? gridPos.get(d.major)[0] : x(d[def.key])).attr("cy", d => gridMode ? gridPos.get(d.major)[1] : y(d.wage_early_career))
-        .attr("fill", d => gridMode ? "#cfd3dc" : FIELD_COLORS[d.field_group])
+        .attr("fill", d => gridMode ? "var(--dot)" : FIELD_COLORS[d.field_group])
         .attr("r", d => gridMode ? 9 : (state.isolate && d.field_group === state.isolate) ? 7.5 : state.focus.includes(d.major) ? 9.5 : sel.has(d.major) ? 8 : 6);
       // chrome (axes, reference lines, labels) is hidden while the dots are still a grid, then fades in after they land
       const chrome = svg.selectAll(".grid, .axis, .axis-title, .ref-line, .ref-text").filter(function () { return this !== introText.node(); });
@@ -323,14 +323,14 @@
       // light-blue halo behind every shortlisted dot, so the dot keeps its own colour
       const hp = d => gridMode ? gridPos.get(d.major) : [x(d[def.key]), y(d.wage_early_career)];
       haloG.selectAll("circle").data(majors.filter(d => sel.has(d.major)), d => d.major).join(
-        e => e.append("circle").attr("r", 0).attr("cx", d => hp(d)[0]).attr("cy", d => hp(d)[1]).attr("fill", "#2a4fd62e").attr("stroke", "#2a4fd6").attr("stroke-width", 1.6),
+        e => e.append("circle").attr("r", 0).attr("cx", d => hp(d)[0]).attr("cy", d => hp(d)[1]).attr("fill", "#2a4fd62e").attr("stroke", "var(--acc)").attr("stroke-width", 1.6),
         u => u, ex => ex.transition().duration(200).attr("r", 0).remove())
         .transition().delay(d => morph ? majors.indexOf(d) * 6 : 0).duration(animate ? (morph ? 1100 : 650) : 250).ease(d3.easeCubicInOut)
         .attr("cx", d => hp(d)[0]).attr("cy", d => hp(d)[1]).attr("r", gridMode ? 15 : 14).style("opacity", state.isolate ? 0.4 : 1);
 
       // rings: majors linked to sectors the user picked in the postings view
       ringG.selectAll("circle").data(majors.filter(d => ringSet.has(d.major)), d => d.major).join("circle")
-        .attr("fill", "none").attr("stroke", "#24648a").attr("stroke-width", 2).attr("stroke-dasharray", "3 2")
+        .attr("fill", "none").attr("stroke", "var(--acc)").attr("stroke-width", 2).attr("stroke-dasharray", "3 2")
         .attr("r", 12).style("pointer-events", "none")
         .style("opacity", d => state.isolate && d.field_group !== state.isolate ? 0.13 : 1)
         .transition().duration(animate ? 650 : 0)
@@ -466,7 +466,7 @@
       d3.selectAll("#major-sorts button").classed("is-on", function () { return this.dataset.s === mSort; });
       ul.selectAll("li").data(rows, d => d.major).join("li").attr("class", "mrow").classed("is-sel", d => state.majors.has(d.major)).order()
         .html(d => {
-          const bar = (v, max, avg, good) => `<span class="bar"><u style="width:${v / max * 100}%;background:${good ? "#0f7a6c" : "#b3402a"}"></u><s style="left:${avg / max * 100}%"></s></span>`;
+          const bar = (v, max, avg, good) => `<span class="bar"><u style="width:${v / max * 100}%;background:${good ? "var(--up)" : "var(--dn)"}"></u><s style="left:${avg / max * 100}%"></s></span>`;
           return `<i class="md" style="background:${FIELD_COLORS[d.field_group]}"></i><div class="mi"><b>${esc(d.major)}</b><span>${esc(d.field_group)}</span></div>` +
           `<div class="mm m1"><em>Early-career pay</em>${bar(d.wage_early_career, maxPay, overall.wage_early_career, d.wage_early_career >= overall.wage_early_career)}<b>${money(d.wage_early_career)}</b></div>` +
           `<div class="mm m2"><em>In a degree job</em>${bar(100 - d.underemployment_rate, 100, 100 - overall.underemployment_rate, d.underemployment_rate <= overall.underemployment_rate)}<b>${fmt1(100 - d.underemployment_rate)}%</b></div>` +
@@ -509,7 +509,7 @@
       sectorToMajors.get(s).push(mj);
     }));
 
-    const UP = "#0f7a6c", DOWN = "#b3402a", NEUTRAL = "#bdb8ae";
+    const UP = "var(--up)", DOWN = "var(--dn)", NEUTRAL = "var(--dot)";
     const topSec = sectors[0], botSec = sectors[sectors.length - 1];
     const upN = sectors.filter(d => d.change_vs_feb2020_pct > 0).length;
     const downN = sectors.length - upN;
@@ -546,7 +546,7 @@
       .call(d3.axisBottom(sx).ticks(7).tickFormat(d => (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d) + "%"));
     sg.append("text").attr("class", "axis-title").attr("x", siw / 2).attr("y", sih + 40).attr("text-anchor", "middle")
       .text("Change in postings since February 2020");
-    const zeroLine = sg.append("line").attr("class", "zero-line").attr("x1", sx(0)).attr("x2", sx(0)).attr("y1", -6).attr("y2", sih).attr("stroke", "#46525e");
+    const zeroLine = sg.append("line").attr("class", "zero-line").attr("x1", sx(0)).attr("x2", sx(0)).attr("y1", -6).attr("y2", sih).attr("stroke", "var(--axis)");
     const benchG = sg.append("g");
     benchG.append("line").attr("class", "ref-line").attr("x1", sx(agg.change_vs_feb2020_pct)).attr("x2", sx(agg.change_vs_feb2020_pct)).attr("y1", -6).attr("y2", sih);
     benchG.append("text").attr("class", "ref-text").attr("x", sx(agg.change_vs_feb2020_pct)).attr("y", -14).attr("text-anchor", "middle")
@@ -581,7 +581,7 @@
       const spotlight = stage >= 3;
       const isSpot = d => d.sec === topSec || d.sec === botSec;
       dots.attr("fill", d => stage < 1 ? NEUTRAL : (d.sec.change_vs_feb2020_pct >= 0 ? UP : DOWN))
-        .attr("stroke", d => state.pickedSectors.includes(d.sec.sector) ? "#111" : "#fff")
+        .attr("stroke", d => state.pickedSectors.includes(d.sec.sector) ? "var(--ink)" : "var(--paper)")
         .attr("stroke-width", d => state.pickedSectors.includes(d.sec.sector) ? 2.2 : 1)
         .attr("r", d => spotlight && isSpot(d) ? 9 : R)
         .style("opacity", d => spotlight && !isSpot(d) && !state.pickedSectors.includes(d.sec.sector) ? 0.22 : 0.9);
@@ -653,8 +653,8 @@
       for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
       lblG.selectAll("text").data(ends, d => d.sector).join("text").attr("class", "line-label")
         .attr("x", liw + 6).attr("y", d => d.y + 4)
-        .attr("fill", d => d.sector === AGG ? "#55616e" : colorOf(d.sector))
-        .style("fill", d => d.sector === AGG ? "#55616e" : colorOf(d.sector))
+        .attr("fill", d => d.sector === AGG ? "var(--axis)" : colorOf(d.sector))
+        .style("fill", d => d.sector === AGG ? "var(--axis)" : colorOf(d.sector))
         .text(d => `${d.sector === AGG ? "All U.S." : shorten(d.sector)} ${fmt0(d.v)}`);
 
       // annotate the all-postings peak and low
@@ -729,10 +729,10 @@
       }
       if (st === 2) {
         const av = agg.change_vs_feb2020_pct, near = sectors.filter(d => Math.abs(d.change_vs_feb2020_pct - av) <= 10).length;
-        g.append("rect").attr("x", x(av - 10)).attr("y", -6).attr("width", x(av + 10) - x(av - 10)).attr("height", ih + 6).attr("fill", "#0e1420").attr("opacity", 0.07);
+        g.append("rect").attr("x", x(av - 10)).attr("y", -6).attr("width", x(av + 10) - x(av - 10)).attr("height", ih + 6).attr("fill", "var(--ink)").attr("opacity", 0.07);
         g.append("text").attr("class", "ref-text").attr("x", iw).attr("y", -14).attr("text-anchor", "end").text(`Only ${near} of ${sectors.length} sectors within 10 points of it`);
       }
-      g.append("line").attr("class", "zero-line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", -6).attr("y2", ih).attr("stroke", "#46525e").style("opacity", st >= 1 ? 1 : 0.25);
+      g.append("line").attr("class", "zero-line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", -6).attr("y2", ih).attr("stroke", "var(--axis)").style("opacity", st >= 1 ? 1 : 0.25);
       if (st >= 2) {
         g.append("line").attr("class", "ref-line").attr("x1", x(agg.change_vs_feb2020_pct)).attr("x2", x(agg.change_vs_feb2020_pct)).attr("y1", -6).attr("y2", ih);
         g.append("text").attr("class", "ref-text").attr("x", x(agg.change_vs_feb2020_pct)).attr("y", -14).attr("text-anchor", st === 2 ? "end" : "middle").attr("dx", st === 2 ? -6 : 0).text(`All U.S. ${signed1(agg.change_vs_feb2020_pct)}%`);
@@ -752,7 +752,7 @@
       const colored = d => st >= 1 || (cfg.reveal && (allOn || pk(d)));
       const op = d => pk(d) ? 1 : (spot && !isSpot(d) ? 0.22 : (hasPick() && !allOn && st <= 2 ? 0.5 : 0.92));
       const dots = g.append("g").selectAll("circle").data(nodes).join("circle").attr("cx", d => d.x).attr("cy", ih / 2).attr("r", d => spot && isSpot(d) ? R + 2 : R)
-        .attr("fill", d => colored(d) ? (d.sec.change_vs_feb2020_pct >= 0 ? UP : DOWN) : NEUTRAL).attr("stroke", "#fff").attr("stroke-width", 1).style("opacity", 0).style("cursor", "pointer")
+        .attr("fill", d => colored(d) ? (d.sec.change_vs_feb2020_pct >= 0 ? UP : DOWN) : NEUTRAL).attr("stroke", "var(--paper)").attr("stroke-width", 1).style("opacity", 0).style("cursor", "pointer")
         .attr("tabindex", 0).attr("role", "button").attr("aria-label", d => `${d.sec.sector}, ${signed1(d.sec.change_vs_feb2020_pct)} percent since February 2020. Activate to follow this sector`)
         .on("mousemove", (e, d) => showTip(sectorTip(d.sec), e)).on("mouseleave", hideTip)
         .on("click", (e, d) => { togglePick(d.sec.sector); notifyPick(); })
@@ -760,7 +760,7 @@
       const labelG = g.append("g");
       const mark = () => {
         dots.transition().duration(400).attr("fill", d => colored(d) ? (d.sec.change_vs_feb2020_pct >= 0 ? UP : DOWN) : NEUTRAL)
-          .attr("r", d => pk(d) ? R + 3 : (spot && isSpot(d) ? R + 2 : R)).attr("stroke", d => pk(d) ? "#111" : "#fff").attr("stroke-width", d => pk(d) ? 2.6 : 1).style("opacity", op);
+          .attr("r", d => pk(d) ? R + 3 : (spot && isSpot(d) ? R + 2 : R)).attr("stroke", d => pk(d) ? "var(--ink)" : "var(--paper)").attr("stroke-width", d => pk(d) ? 2.6 : 1).style("opacity", op);
         const lab = state.pickedSectors.length <= 8 ? sectors.filter(d => state.pickedSectors.includes(d.sector) && !(spot && (d === topSec || d === botSec))) : [];
         labelG.selectAll("text").data(lab, d => d.sector).join(e => e.append("text").attr("class", "spot-label").attr("opacity", 0).call(t => t.transition().duration(300).attr("opacity", 1)), u => u, x => x.remove())
           .attr("x", d => nodes.find(n => n.sec === d).x).attr("y", d => nodes.find(n => n.sec === d).y - 17).attr("text-anchor", "middle")
@@ -788,11 +788,11 @@
       g.append("g").attr("class", "axis").call(d3.axisLeft(y).tickValues(ticks));
       g.append("line").attr("class", "ref-line").attr("x1", 0).attr("x2", iw).attr("y1", y(100)).attr("y2", y(100));
       const line = d3.line().x(d => x(d.date)).y(d => y(d.postings_index));
-      const col = n => n === AGG ? "#55616e" : colors[n];
+      const col = n => n === AGG ? "var(--axis)" : colors[n];
       if (cfg.gap && names.length >= 2) {
         const a = series.get(names[0]), b = series.get(names[1]), k = Math.min(a.length, b.length);
         const gid = "gapg" + Math.round(Math.random() * 1e6);
-        g.append("path").attr("fill", "#2a4fd6").attr("opacity", 0.08).attr("d", d3.area().x((d, i) => x(a[i].date)).y0((d, i) => y(b[i].postings_index)).y1((d, i) => y(a[i].postings_index))(d3.range(k)));
+        g.append("path").attr("fill", "var(--acc)").attr("opacity", 0.08).attr("d", d3.area().x((d, i) => x(a[i].date)).y0((d, i) => y(b[i].postings_index)).y1((d, i) => y(a[i].postings_index))(d3.range(k)));
       }
       const paths = shown.map(n => g.append("path").attr("fill", "none").attr("stroke", col(n)).attr("stroke-width", n === AGG ? 2.4 : 3.2).attr("stroke-linejoin", "round").attr("stroke-linecap", "round")
         .attr("stroke-dasharray", n === AGG ? "5 3" : null).attr("d", line(series.get(n))));
@@ -800,8 +800,8 @@
       for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
       g.selectAll("text.line-label").data(ends).join("text").attr("class", "line-label").attr("x", iw + 6).attr("y", d => d.y + 4).style("fill", d => col(d.n)).text(d => `${d.n === AGG ? "All U.S." : shorten(d.n)} ${fmt0(d.v)}`);
       const av = series.get(AGG), pk = d3.greatest(av, d => d.postings_index);
-      g.append("line").attr("x1", x(pk.date)).attr("x2", x(pk.date)).attr("y1", -8).attr("y2", y(pk.postings_index)).attr("stroke", "#55616e").attr("stroke-dasharray", "2 3");
-      g.append("circle").attr("cx", x(pk.date)).attr("cy", y(pk.postings_index)).attr("r", 4).attr("fill", "#fff").attr("stroke", "#55616e").attr("stroke-width", 2);
+      g.append("line").attr("x1", x(pk.date)).attr("x2", x(pk.date)).attr("y1", -8).attr("y2", y(pk.postings_index)).attr("stroke", "var(--axis)").attr("stroke-dasharray", "2 3");
+      g.append("circle").attr("cx", x(pk.date)).attr("cy", y(pk.postings_index)).attr("r", 4).attr("fill", "var(--paper)").attr("stroke", "var(--axis)").attr("stroke-width", 2);
       g.append("text").attr("class", "ref-text").attr("x", x(pk.date) + 7).attr("y", -1).attr("text-anchor", "start").text(`National peak ${dateFmt(pk.date)}: ${fmt0(pk.postings_index)}`);
       ends.forEach(e => g.append("circle").attr("cx", iw).attr("cy", e.y === undefined ? 0 : y(e.v)).attr("r", 4).attr("fill", col(e.n)));
       paths.forEach(p => { const L = p.node().getTotalLength(); p.attr("stroke-dasharray", `${L} ${L}`).attr("stroke-dashoffset", L); });
@@ -830,7 +830,7 @@
       const a = (tsBy.get(sector) || []).filter((_, i) => i % 4 === 0); if (a.length < 3) return `<span></span>`;
       const x = d3.scaleLinear([0, a.length - 1], [1, 99]), ext = d3.extent(a, d => d.postings_index), y = d3.scaleLinear([Math.min(ext[0], 100), Math.max(ext[1], 100)], [25, 3]);
       const d = d3.line().curve(d3.curveMonotoneX)(a.map((r, i) => [x(i), y(r.postings_index)]));
-      return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="${y(100)}" y2="${y(100)}" stroke="#0e142030" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="${up ? "#0f7a6c" : "#b3402a"}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>`;
+      return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="${y(100)}" y2="${y(100)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="${up ? "#0f7a6c" : "#b3402a"}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>`;
     }
     const hireAvg = d => { const ls = (D.crosswalk[d.major] || []).map(s => demand.bySector.get(s)).filter(Boolean); return ls.length ? d3.mean(ls, r => r.change_vs_feb2020_pct) : null; };
     let ctx = {};
@@ -940,10 +940,14 @@
 
     // fixed, symmetric diverging scale across every date and state
     const M = Math.ceil(d3.max(D.stateTs, d => Math.abs(d.postings_index - 100)) / 10) * 10;
+    // the map ramp has a light and a dark version: pale -> teal/rust on white, deep slate -> bright teal/coral on navy
+    const RAMP = { light: ["#eef3f2", "#0f7a6c", "#f4ece9", "#b3402a", "#e9eef2"], dark: ["#2b3447", "#2fc4a3", "#2b3447", "#ff6a4a", "#2b3447"] };
+    const ramp = () => RAMP[document.documentElement.dataset.theme === "dark" ? "dark" : "light"];
     function color(change) {
-      if (change == null || isNaN(change)) return "#e9eef2";
+      const r = ramp();
+      if (change == null || isNaN(change)) return r[4];
       const t = Math.min(1, Math.abs(change) / M);
-      return change >= 0 ? d3.interpolateRgb("#eef3f2", "#0f7a6c")(t) : d3.interpolateRgb("#f4ece9", "#b3402a")(t);
+      return change >= 0 ? d3.interpolateRgb(r[0], r[1])(t) : d3.interpolateRgb(r[2], r[3])(t);
     }
     const valueAt = (abbr, i) => { const s = seriesByAbbr.get(abbr); return s ? s[i] : null; };
 
@@ -995,7 +999,7 @@
       paths.filter(f => { const s = byFips.get(f.id); return s && selected.includes(s.abbr); }).raise();
       const tags = tagG.selectAll("g.state-tag").data(selected, a => a).join(e => { const g = e.append("g").attr("class", "state-tag"); g.append("circle").attr("r", 12); g.append("text").attr("dy", "0.35em"); return g; });
       tags.attr("transform", a => { const f = statesFC.features.find(ft => ft.id === byAbbr.get(a).fips), [cx, cy] = path.centroid(f); return `translate(${cx},${cy}) scale(${1 / zk})`; });
-      tags.select("circle").attr("fill", a => colorMap.get(a)).attr("stroke", "#fff").attr("stroke-width", 2); tags.select("text").text(a => a);
+      tags.select("circle").attr("fill", a => colorMap.get(a)).attr("stroke", "var(--paper)").attr("stroke-width", 2); tags.select("text").text(a => a);
       tagG.raise(); focusG.raise();
       d3.select("#map-hint").classed("gone", selected.length > 0);
       renderFocus();
@@ -1013,10 +1017,10 @@
         const [cx, cy] = path.centroid(f), v = di === dates.length - 1 ? s.change_vs_feb2020_pct : valueAt(abbr, di) - 100;   // latest figure matches the headline
         const flip = cx > MW * 0.7;                         // labels near the right edge point back into the map
         const dx = flip ? -64 : 70, dy = k === 0 ? -56 : 58, tx = cx + dx + (flip ? -6 : 6);
-        focusG.append("line").attr("x1", cx).attr("y1", cy).attr("x2", cx + dx).attr("y2", cy + dy).attr("stroke", "#1a1a1a");
-        const t = focusG.append("text").attr("x", tx).attr("y", cy + dy).attr("text-anchor", flip ? "end" : "start").attr("paint-order", "stroke").attr("stroke", "#fbfaf7").attr("stroke-width", 4).attr("stroke-linejoin", "round");
+        focusG.append("line").attr("x1", cx).attr("y1", cy).attr("x2", cx + dx).attr("y2", cy + dy).attr("stroke", "var(--ink)");
+        const t = focusG.append("text").attr("x", tx).attr("y", cy + dy).attr("text-anchor", flip ? "end" : "start").attr("paint-order", "stroke").attr("stroke", "var(--paper)").attr("stroke-width", 4).attr("stroke-linejoin", "round");
         t.append("tspan").attr("font-size", 15).attr("font-weight", 700).text(s.name);
-        t.append("tspan").attr("x", tx).attr("dy", "1.3em").attr("font-size", 13).attr("fill", v >= 0 ? "#0f7a6c" : "#b3402a").attr("font-weight", 700).text(`${signed0(v)}% vs Feb 2020`);
+        t.append("tspan").attr("x", tx).attr("dy", "1.3em").attr("font-size", 13).attr("fill", v >= 0 ? "var(--up)" : "var(--dn)").attr("font-weight", 700).text(`${signed0(v)}% vs Feb 2020`);
       });
     }
 
@@ -1041,9 +1045,11 @@
     svg.on("dblclick", e => { const [x, y] = d3.pointer(e); svg.transition().duration(350).call(zoom.scaleBy, 1.8, [x, y]); });
 
     /* --- legend --- */
-    d3.select("#map-legend").html(
-      `<div class="leg-scale" style="background:linear-gradient(to right, #b3402a 0%, #eef0ef 50%, #0f7a6c 100%)"></div>` +
-      `<div class="leg-labels"><span>${signed0(-M)}%</span><span>no change</span><span>+${M}%</span></div>`);
+    const drawLegend = () => { const r = ramp();
+      d3.select("#map-legend").html(
+        `<div class="leg-scale" style="background:linear-gradient(to right, ${r[3]} 0%, ${r[0]} 50%, ${r[1]} 100%)"></div>` +
+        `<div class="leg-labels"><span>${signed0(-M)}%</span><span>no change</span><span>+${M}%</span></div>`); };
+    drawLegend();
 
     /* --- 2D map / 3D prism map toggle --- */
     const mapSec = d3.select("#map"), zoomHint = d3.select(".zoomctl span");
@@ -1124,7 +1130,7 @@
       box.append("span").attr("class", "fchip nat").html(`National <em>${signed1(national[di] - 100)}%</em>`);
       selected.forEach(a => {
         const chg = (valueAt(a, di) ?? 100) - 100;
-        box.append("span").attr("class", "fchip").html(`<i style="background:${colorMap.get(a)}"></i>${esc(byAbbr.get(a).name.length > 12 ? byAbbr.get(a).abbr : byAbbr.get(a).name)} <em style="color:${chg >= 0 ? "#0f7a6c" : "#b3402a"}">${signed0(chg)}%</em><button type="button" aria-label="Remove ${esc(byAbbr.get(a).name)}" data-a="${a}">×</button>`);
+        box.append("span").attr("class", "fchip").html(`<i style="background:${colorMap.get(a)}"></i>${esc(byAbbr.get(a).name.length > 12 ? byAbbr.get(a).abbr : byAbbr.get(a).name)} <em style="color:${chg >= 0 ? "var(--up)" : "var(--dn)"}">${signed0(chg)}%</em><button type="button" aria-label="Remove ${esc(byAbbr.get(a).name)}" data-a="${a}">×</button>`);
       });
       box.selectAll("button").on("click", function () { toggleState(this.dataset.a); });
     }
@@ -1221,6 +1227,8 @@
 
     renderAll();
     focus = [ranked[0].abbr, ranked[ranked.length - 1].abbr]; renderMap();
+    // light / dark switch (js/theme.js): repaint the map ramp, its legend and the 3D scene
+    document.addEventListener("themechange", () => { drawLegend(); renderMap(); renderLegendList(); if (map3d) map3d.setTheme(); });
     return { stage() {} };
   }
 

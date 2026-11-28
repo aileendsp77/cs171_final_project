@@ -9,7 +9,7 @@
   if(extra.rpp && extra.rpp.length) {
     const rows=extra.rpp.slice().sort((p,q)=>p.state.localeCompare(q.state)),byRpp=extra.rpp.slice().sort((p,q)=>p.rpp-q.rpp);
     $('living-status').textContent=`BEA state price levels · ${extra.rpp_year}. U.S. average = 100. Compare any two states.`;
-    const A='#2a4fd6',B='#d9731a';
+    const A='var(--acc)',B='#e8892f';
     const opts=rows.map(d=>`<option value="${safe(d.state)}">${safe(d.state)}</option>`).join('');
     const card=(k,col)=>`<div class="liv-card ${k}" style="--c:${col}"><label for="rpp-${k}">State ${k==='a'?1:2}</label><select id="rpp-${k}">${opts}</select><strong id="rpp-value-${k}"></strong><p id="rpp-note-${k}"></p><div class="meter" aria-hidden="true"><span class="m-track"><i class="m-avg"></i><b class="m-dot" id="m-${k}"></b></span><span class="m-lab"><em>cheaper</em><em>U.S. average</em><em>pricier</em></span></div></div>`;
     $('living-results').innerHTML=card('a',A)+card('b',B)+'<div class="liv-gap" id="rpp-gap"></div>';
@@ -25,7 +25,7 @@
       const da=get('a'),db=get('b'),ea=eq(da),eb=eq(db),mx=Math.max(ea,eb,s),diff=Math.abs(ea-eb),more=ea>=eb?da:db,less=ea>=eb?db:da;
       const bar=(lab,v,c,cls)=>`<div class="g-row ${cls||''}"><span class="g-l">${lab}</span><span class="g-t"><span class="g-b" style="width:${v/mx*100}%;background:${c}"></span></span><b>${money(v)}</b></div>`;
       $('rpp-gap').innerHTML=`<div class="g-text"><span class="dl">The gap</span><strong>${da.state===db.state?'$0':money(diff)}</strong><p>${da.state===db.state?'Pick two different states to compare.':`more purchasing power a year in <b>${safe(more.state)}</b> than in <b>${safe(less.state)}</b>, on the same ${money(s)} salary.`}</p></div>`+
-        `<div class="g-bars">${bar(safe(da.state),ea,A)}${bar('U.S. average',s,'#8a93a4','avg')}${bar(safe(db.state),eb,B)}<i class="g-avgline" style="left:calc(90px + (100% - 90px - 80px) * ${s/mx})"></i></div>`;
+        `<div class="g-bars">${bar(safe(da.state),ea,A)}${bar('U.S. average',s,'var(--refline)','avg')}${bar(safe(db.state),eb,B)}<i class="g-avgline" style="left:calc(90px + (100% - 90px - 80px) * ${s/mx})"></i></div>`;
     }
     { const hiS=byRpp[byRpp.length-1],loS=byRpp[0];(window.__tease=window.__tease||{}).living=`<span>$60,000 is <i class="dn">${money(60000/(hiS.rpp/100))}</i> in ${safe(hiS.state)}</span><span>and <i class="up">${money(60000/(loS.rpp/100))}</i> in ${safe(loS.state)}</span>`;document.dispatchEvent(new Event('teaser')); }
     ['a','b'].forEach(k=>$('rpp-'+k).addEventListener('change',renderRpp));
@@ -43,14 +43,14 @@
     const svg=d3.select('#history-chart').append('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('role','img').attr('tabindex',0).attr('aria-label','Recent college graduate unemployment rate over time. Focus the chart and use the left and right arrow keys to move between months. Exact observations are also in the table below.');
     const x=d3.scaleUtc().domain(d3.extent(rows,d=>d.date)).range([m.left,w-m.right]),y=d3.scaleLinear().domain([0,d3.max(rows,d=>d.rate)*1.15]).nice().range([h-m.bottom,m.top]);
     svg.append('g').attr('transform',`translate(0,${h-m.bottom})`).call(d3.axisBottom(x).ticks(7));svg.append('g').attr('transform',`translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d=>d+'%'));
-    svg.append('path').datum(rows).attr('d',d3.line().x(d=>x(d.date)).y(d=>y(d.rate))).attr('fill','none').attr('stroke','#1a1a1a').attr('stroke-width',3);
+    svg.append('path').datum(rows).attr('d',d3.line().x(d=>x(d.date)).y(d=>y(d.rate))).attr('fill','none').attr('stroke','var(--ink)').attr('stroke-width',3);
 
     // exact value on hover, tap or keyboard: a marker on the line plus a label and a text readout
     const fmtMonth=d3.utcFormat('%B %Y'),nearest=d3.bisector(d=>d.date).center;
     const mark=svg.append('g').style('display','none').style('pointer-events','none');
-    const guide=mark.append('line').attr('y1',m.top).attr('y2',h-m.bottom).attr('stroke','#9aa7b3').attr('stroke-dasharray','3 3');
-    const dot=mark.append('circle').attr('r',6).attr('fill','#b3402a').attr('stroke','#fff').attr('stroke-width',2.5);
-    const tag=mark.append('text').attr('font-size',13).attr('font-weight',700).attr('fill','#302b43').attr('paint-order','stroke').attr('stroke','#fff').attr('stroke-width',4).attr('stroke-linejoin','round');
+    const guide=mark.append('line').attr('y1',m.top).attr('y2',h-m.bottom).attr('stroke','var(--refline)').attr('stroke-dasharray','3 3');
+    const dot=mark.append('circle').attr('r',6).attr('fill','var(--dn)').attr('stroke','var(--paper)').attr('stroke-width',2.5);
+    const tag=mark.append('text').attr('font-size',13).attr('font-weight',700).attr('fill','var(--ink)').attr('paint-order','stroke').attr('stroke','var(--paper)').attr('stroke-width',4).attr('stroke-linejoin','round');
     let at=rows.length-1;
     function show(i,announce){
       at=Math.max(0,Math.min(rows.length-1,i));const d=rows[at],px=x(d.date),py=y(d.rate),text=`${fmtMonth(d.date)}: ${d.rate.toFixed(1)}% unemployed`;
@@ -66,7 +66,7 @@
       .on('pointerleave',e=>{if(e.pointerType==='mouse'){mark.style('display','none');annH.style('opacity',1);$('history-readout').textContent='Hover or tap the line to read a month’s exact rate.';}});
     svg.on('focus',()=>show(at,true)).on('blur',()=>{mark.style('display','none');annH.style('opacity',1);})
       .on('keydown',e=>{const step=e.shiftKey?12:1,k={ArrowLeft:at-step,ArrowRight:at+step,Home:0,End:rows.length-1}[e.key];if(k==null)return;e.preventDefault();show(k,true);});
-    svg.selectAll('.tick text').attr('font-size',13).attr('fill','#4a5468');
+    svg.selectAll('.tick text').attr('font-size',13).attr('fill','var(--axis)');
     svg.insert('g',':first-child').selectAll('line').data(y.ticks(5)).join('line').attr('x1',m.left).attr('x2',w-m.right).attr('y1',d=>y(d)).attr('y2',d=>y(d)).attr('stroke','#0e142014');
     // the whole story at once: shaded shock periods, the long-run average, and the three moments that matter
     const annH=svg.append('g').style('pointer-events','none');
@@ -80,27 +80,27 @@
     const bandsG=svg.insert('g',()=>lineNode).style('pointer-events','none');
     [['Financial crisis','2007-12-01','2009-06-30'],['Pandemic','2020-02-01','2020-04-30']].forEach(([name,a,b])=>{
       const x0=x(new Date(a+'T00:00:00Z')),x1=x(new Date(b+'T00:00:00Z'));
-      bandsG.append('rect').attr('x',x0).attr('y',m.top).attr('width',Math.max(4,x1-x0)).attr('height',h-m.bottom-m.top).attr('fill','#4a5468').attr('opacity',.13);
+      bandsG.append('rect').attr('x',x0).attr('y',m.top).attr('width',Math.max(4,x1-x0)).attr('height',h-m.bottom-m.top).attr('fill','var(--axis)').attr('opacity',.13);
       bandsG.append('text').attr('class','band-label').attr('x',(x0+x1)/2).attr('y',h-m.bottom-8).text(name==='Pandemic'?'2020':'2008–09');
     });
     // long-run average and a soft area under the line
     const gid='hist-g';const defs=svg.append('defs');const g2=defs.append('linearGradient').attr('id',gid).attr('x1',0).attr('x2',0).attr('y1',0).attr('y2',1);
-    g2.append('stop').attr('offset',0).attr('stop-color','#b3402a').attr('stop-opacity',.22);g2.append('stop').attr('offset',1).attr('stop-color','#b3402a').attr('stop-opacity',0);
+    g2.append('stop').attr('offset',0).attr('stop-color','var(--dn)').attr('stop-opacity',.22);g2.append('stop').attr('offset',1).attr('stop-color','var(--dn)').attr('stop-opacity',0);
     svg.insert('path',()=>lineNode).datum(rows).attr('d',d3.area().x(d=>x(d.date)).y0(h-m.bottom).y1(d=>y(d.rate))).attr('fill',`url(#${gid})`).style('pointer-events','none');
-    annH.append('line').attr('x1',m.left).attr('x2',w-m.right).attr('y1',y(avg)).attr('y2',y(avg)).attr('stroke','#2a4fd6').attr('stroke-width',2).attr('stroke-dasharray','7 5');
-    annH.append('text').attr('x',w-m.right+8).attr('y',y(avg)+5).attr('text-anchor','start').attr('font-size',13).attr('font-weight',700).attr('fill','#2a4fd6').text(`Avg ${avg.toFixed(1)}%`);
+    annH.append('line').attr('x1',m.left).attr('x2',w-m.right).attr('y1',y(avg)).attr('y2',y(avg)).attr('stroke','var(--acc)').attr('stroke-width',2).attr('stroke-dasharray','7 5');
+    annH.append('text').attr('x',w-m.right+8).attr('y',y(avg)+5).attr('text-anchor','start').attr('font-size',13).attr('font-weight',700).attr('fill','var(--acc)').text(`Avg ${avg.toFixed(1)}%`);
     // a small key so nothing on the chart is a mystery
     const key=svg.append('g').attr('transform',`translate(${m.left+4},${m.top-24})`).style('pointer-events','none');
-    key.append('rect').attr('width',16).attr('height',12).attr('y',-10).attr('fill','#4a5468').attr('opacity',.3);
-    key.append('text').attr('x',22).attr('font-size',12.5).attr('fill','#2c3647').text('Recession');
-    key.append('line').attr('x1',104).attr('x2',130).attr('y1',-4).attr('y2',-4).attr('stroke','#2a4fd6').attr('stroke-width',2).attr('stroke-dasharray','7 5');
-    key.append('text').attr('x',136).attr('font-size',12.5).attr('fill','#2c3647').text(`Average since ${rows[0].date.getUTCFullYear()}`);
+    key.append('rect').attr('width',16).attr('height',12).attr('y',-10).attr('fill','var(--axis)').attr('opacity',.3);
+    key.append('text').attr('x',22).attr('font-size',12.5).attr('fill','var(--ink2)').text('Recession');
+    key.append('line').attr('x1',104).attr('x2',130).attr('y1',-4).attr('y2',-4).attr('stroke','var(--acc)').attr('stroke-width',2).attr('stroke-dasharray','7 5');
+    key.append('text').attr('x',136).attr('font-size',12.5).attr('fill','var(--ink2)').text(`Average since ${rows[0].date.getUTCFullYear()}`);
     [[crisis,'Financial crisis',-16,-16,'end'],[spike,'Pandemic',16,-6,'start'],[latest,'Now',-14,-30,'end']].forEach(([d,name,dx,dy,anchor])=>{const px=x(d.date),py=y(d.rate);
-      annH.append('line').attr('x1',px).attr('y1',py).attr('x2',px+dx).attr('y2',py+dy).attr('stroke','#1a1a1a');
-      annH.append('circle').attr('cx',px).attr('cy',py).attr('r',6).attr('fill','#b3402a').attr('stroke','#fff').attr('stroke-width',2.5);
-      const tx=annH.append('text').attr('x',px+dx+(anchor==='start'?5:-5)).attr('y',py+dy).attr('text-anchor',anchor).attr('paint-order','stroke').attr('stroke','#edf1f8').attr('stroke-width',4).attr('stroke-linejoin','round');
+      annH.append('line').attr('x1',px).attr('y1',py).attr('x2',px+dx).attr('y2',py+dy).attr('stroke','var(--ink)');
+      annH.append('circle').attr('cx',px).attr('cy',py).attr('r',6).attr('fill','var(--dn)').attr('stroke','var(--paper)').attr('stroke-width',2.5);
+      const tx=annH.append('text').attr('x',px+dx+(anchor==='start'?5:-5)).attr('y',py+dy).attr('text-anchor',anchor).attr('paint-order','stroke').attr('stroke','var(--paper)').attr('stroke-width',4).attr('stroke-linejoin','round');
       tx.append('tspan').attr('font-size',14).attr('font-weight',700).text(name);
-      tx.append('tspan').attr('x',px+dx+(anchor==='start'?5:-5)).attr('dy','1.3em').attr('font-size',12.5).attr('fill','#4a5468').text(`${d.rate.toFixed(1)}% · ${fmtMonth(d.date)}`);
+      tx.append('tspan').attr('x',px+dx+(anchor==='start'?5:-5)).attr('dy','1.3em').attr('font-size',12.5).attr('fill','var(--axis)').text(`${d.rate.toFixed(1)}% · ${fmtMonth(d.date)}`);
     });
     // the line draws itself the first time this screen is in view
     const lineEl=svg.select('path[stroke-width="3"]');

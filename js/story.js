@@ -8,7 +8,7 @@
   const N = screens.length;
   const pad = n => String(n).padStart(2, "0");
   const sg = (v, dp = 0) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(dp) + "%";
-  const UP = "#0f7a6c", DN = "#b3402a";
+  const UP = "var(--up)", DN = "var(--dn)";
   let cur = 0;
   window.__partStep = window.__partStep || {};
   window.goScreen = i => screens[Math.max(0, Math.min(N - 1, i))].scrollIntoView({ behavior: "smooth" });
@@ -159,7 +159,7 @@
         p = svg.append("path").attr("class", "ln").attr("stroke", color).attr("d", gen([...pts, ...tail]));
         if (style === "dual") svg.append("circle").attr("cx", xe).attr("cy", pts[pts.length - 1][1]).attr("r", 4).attr("fill", color);
       }
-      svg.append("circle").attr("cx", x0).attr("cy", pts[0][1]).attr("r", 4).attr("fill", "#0e1420");
+      svg.append("circle").attr("cx", x0).attr("cy", pts[0][1]).attr("r", 4).attr("fill", "var(--ink)");
       if (!last) svg.append("circle").attr("cx", xe).attr("cy", h - 1).attr("r", 4.5).attr("fill", color);
       const L = p.node().getTotalLength();
       p.attr("stroke-dasharray", L).attr("stroke-dashoffset", L);

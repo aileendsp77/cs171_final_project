@@ -3,7 +3,7 @@
  * It draws as you scroll and carries a quote chip at every chapter. Presentation only. */
 (function () {
   "use strict";
-  const UP = "#0f7a6c", DN = "#b3402a", INK = "#0e1420", GREY = "#b7bdc9";
+  const UP = "var(--up)", DN = "var(--dn)", INK = "var(--ink)", GREY = "var(--dot)";
   const sg = (v, dp = 0) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(dp) + "%";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const narrow = () => matchMedia("(max-width: 900px)").matches;
@@ -80,7 +80,7 @@
     const follow = () => document.querySelectorAll(".follow").forEach(box => {
       const ch4 = box.dataset.for === "3", p = dm.picked();
       box.innerHTML = (p.length ? `<span class="lbl">Following</span>` : `<span class="hint"><i></i>${ch4 ? "Click any dot to follow that sector over time" : "Nothing followed yet. Click dots in step 4 to add lines"}</span>`) +
-        p.map(n => `<span class="fchip"><i style="background:${ch4 ? "#111" : colorFor(n)}"></i>${n.length > 26 ? n.slice(0, 25) + "…" : n}<button type="button" aria-label="Stop following ${n}" data-n="${n.replace(/"/g, "&quot;")}">×</button></span>`).join("") +
+        p.map(n => `<span class="fchip"><i style="background:${ch4 ? "var(--ink)" : colorFor(n)}"></i>${n.length > 26 ? n.slice(0, 25) + "…" : n}<button type="button" aria-label="Stop following ${n}" data-n="${n.replace(/"/g, "&quot;")}">×</button></span>`).join("") +
         (p.length && ch4 ? `<span class="lbl">→ see the lines in step 5</span>` : "");
     });
     document.addEventListener("click", e => { const b = e.target.closest(".fchip button"); if (b) dm.toggle(b.dataset.n); });

@@ -12,7 +12,6 @@
 
   <!-- ticker bar: title · live sector changes · versions · screen counter -->
   <header class="bar">
-    <a class="lab" href="#hook">First job, uneven market</a>
     <div class="tk" aria-hidden="true"><div class="tr mono" id="tr"></div></div>
     <a class="vlink" href="versions.html">Versions</a>
     <span class="ct mono" id="progress" aria-hidden="true">01 / 08</span>
@@ -40,7 +39,6 @@
           <p id="stat-under-text">Of every 100 recent graduates <em>who have a job</em>, 42 work in roles that typically do not require a degree.</p>
         </figure>
       </div>
-      <p class="src">U.S. recent graduates (ages 22–27 with a bachelor’s degree or higher), 2026 Q2, approximate published rates. Data: Federal Reserve Bank of New York (outcomes by major, unemployment history), Indeed Hiring Lab (postings by sector and state), U.S. Bureau of Economic Analysis (state price levels). Each dot is one of 100 graduates.</p>
       <div class="zone" data-label="Hiring by field"></div>
     </section>
 
@@ -124,8 +122,9 @@
     <!-- 3. MAP -->
     <section id="map" class="screen rail" data-part="Map" style="--tint:#f7f1ec">
       <div class="stub"></div>
-      <div class="plot plot-r"><div class="chart-box"><svg id="map-svg" role="img" aria-labelledby="map-title map-desc"><title id="map-title">Choropleth map of U.S. states by change in Indeed job postings since February 2020</title><desc id="map-desc">Each state is shaded by the percentage change in its job postings index since February 2020. A date slider recolors the map for earlier dates on a fixed color scale.</desc></svg></div></div>
+      <div class="plot plot-r"><div class="chart-box"><div id="map3d" class="map3d" hidden role="img" aria-label="3D hexagon map: each state is a column whose height is its job postings index, with February 2020 at 100. Switch to the flat map for keyboard and screen reader use."></div><svg id="map-svg" role="img" aria-labelledby="map-title map-desc"><title id="map-title">Choropleth map of U.S. states by change in Indeed job postings since February 2020</title><desc id="map-desc">Each state is shaded by the percentage change in its job postings index since February 2020. A date slider recolors the map for earlier dates on a fixed color scale.</desc></svg></div></div>
       <svg class="pin" viewBox="0 0 40 56" aria-hidden="true"><ellipse class="pin-sh" cx="20" cy="52" rx="9" ry="3"/><path class="pin-body" d="M20 2C10.6 2 3 9.4 3 18.6 3 31 20 50 20 50s17-19 17-31.400C37 9.400 29.400 2 20 2z"/><circle cx="20" cy="18.500" r="6.500" fill="#fff"/></svg>
+      <div class="viewtog" role="group" aria-label="Map view"><button type="button" id="view-2d" aria-pressed="true">Map</button><button type="button" id="view-3d" aria-pressed="false">3D</button></div>
       <div class="zoomctl" role="group" aria-label="Map zoom"><button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button><button type="button" id="zoom-reset" aria-label="Reset zoom" title="Reset zoom">⟲</button><span>Drag to move<br>Ctrl + scroll</span></div>
       <div class="map-hint" id="map-hint"><i></i>Click states on the map to compare them</div>
       <div class="rail-col">
@@ -142,6 +141,8 @@
           <div class="map-date">
             <label for="date-slider">Postings as of <strong id="date-label"></strong></label>
             <div class="sl-row"><button type="button" class="play" id="date-play" aria-label="Play the recovery from February 2020">▶</button><input type="range" id="date-slider" min="0" max="0" value="0" step="1" aria-label="Date"></div>
+            <div class="date-tools"><div class="speed" role="group" aria-label="Playback speed"><button type="button" data-s="0.5">0.5×</button><button type="button" data-s="1" aria-pressed="true">1×</button><button type="button" data-s="2">2×</button></div><div class="jumps"><button type="button" class="qp" id="jump-low">Low point</button><button type="button" class="qp" id="jump-peak">Peak</button><button type="button" class="qp" id="jump-now">Now</button></div></div>
+            <p class="date-note" id="date-note" aria-live="polite"></p>
           </div>
         </div>
         <div class="c detail">
@@ -311,6 +312,8 @@
 
   <script src="lib/d3.min.js"></script>
   <script src="lib/topojson-client.min.js"></script>
+  <script src="lib/three.min.js"></script>
+  <script src="js/map3d.js"></script>
   <script src="js/main.js"></script>
   <script src="js/studio.js"></script>
   <script src="js/story.js"></script>

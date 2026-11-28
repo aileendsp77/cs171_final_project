@@ -133,8 +133,49 @@
       .tween("text", () => { const i = d3.interpolateNumber(0, to); return t => el.text(i(t).toFixed(dp) + "%"); });
   }
 
+  // Split-flap word in the headline. The word "uneven" is built from tiles that
+  // spin through random letters and lock in left to right. It spins on load, and
+  // again every 10 seconds and each time the cover scrolls back into view, always
+  // landing on "uneven". It never shows another word. Reduced motion leaves the
+  // plain text alone.
+  function initTitleFlap() {
+    const em = document.querySelector(".site-title em");
+    if (!em || reduceMotion) return;
+    const WORD = "uneven", ALPHA = "abcdefghijklmnopqrstuvwxyz";
+    em.innerHTML = `<span class="sr-only">${WORD}</span>` +
+      [...WORD].map(() => `<span class="flap-cell" aria-hidden="true"></span>`).join("");
+    const cells = [...em.querySelectorAll(".flap-cell")];
+    let timers = [], backstop = null;
+    // Stop every spin and write the word straight into the tiles.
+    function settle() {
+      timers.forEach(clearInterval); timers = [];
+      clearTimeout(backstop);
+      cells.forEach((cell, i) => { cell.textContent = WORD[i]; });
+    }
+    function spin() {
+      settle();
+      cells.forEach((cell, i) => {
+        let n = 0;
+        const total = 7 + i * 4;                         // later tiles spin longer
+        const t = setInterval(() => {
+          n++;
+          if (n >= total) { clearInterval(t); cell.textContent = WORD[i]; }
+          else cell.textContent = ALPHA[Math.floor(Math.random() * 26)];
+        }, 50);
+        timers.push(t);
+      });
+      backstop = setTimeout(settle, (7 + 5 * 4) * 50 + 400);   // guarantees it ends on the word
+    }
+    let loop = null, onScreen = false;
+    const start = () => { if (!loop) { spin(); loop = setInterval(spin, 10000); } };
+    const stop = () => { clearInterval(loop); loop = null; settle(); };
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; onScreen ? start() : stop(); }, { threshold: 0.5 }).observe(em);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else if (onScreen) start(); });
+  }
+
   // Both grids fill in on load, one after the other, and the rates count up.
   function initHero(H) {
+    initTitleFlap();
     const RUST = "#b3402a", TEAL = "#0f7a6c";
     const unemp = drawDots(d3.select("#dots-unemp"), "grad-unemp");
     const under = drawDots(d3.select("#dots-under"), "grad-under");
@@ -879,6 +920,7 @@
       return;
     }
 
+    // Convert + Build Map 
     const statesFC = topojson.feature(D.usTopo, D.usTopo.objects.states);
     const outline = topojson.mesh(D.usTopo, D.usTopo.objects.states, (a, b) => a === b);
     const byFips = new Map(D.states.map(d => [d.fips, d]));
@@ -905,6 +947,10 @@
     }
     const valueAt = (abbr, i) => { const s = seriesByAbbr.get(abbr); return s ? s[i] : null; };
 
+    // 3D prism map (js/map3d.js), created the first time the reader switches to it
+    let map3d = null, mode3d = false;
+
+    // State Selection
     let di = dates.length - 1;      // slider position
     const selected = [];            // ordered abbrs
     const colorMap = new Map();
@@ -914,10 +960,12 @@
     }
 
     /* --- choropleth --- */
+    // Draw The Map --> Converting LL 
     const MW = 960, MH = 600;
     svg.attr("viewBox", `0 0 ${MW} ${MH}`);
     const proj = d3.geoAlbersUsa().fitSize([MW, MH], statesFC);
     const path = d3.geoPath(proj);
+
     function stateTip(f) {
       const s = byFips.get(f.id); if (!s) return "";
       const idx = valueAt(s.abbr, di), chg = idx != null ? idx - 100 : null;
@@ -926,6 +974,8 @@
         `<span>${dateFmt(dates[di])}</span>` +
         `<span class="th">${selected.includes(s.abbr) ? "Selected · click to remove" : "Click to compare"}</span>`;
     }
+
+    // Clickable State
     const view = svg.append("g").attr("class", "zoom-layer");
     const paths = view.append("g").selectAll("path").data(statesFC.features, d => d.id).join("path")
       .attr("class", "state").attr("d", path).style("cursor", "pointer")
@@ -949,6 +999,7 @@
       tagG.raise(); focusG.raise();
       d3.select("#map-hint").classed("gone", selected.length > 0);
       renderFocus();
+      if (map3d && mode3d) map3d.update();
     }
 
     // guided step: spotlight the strongest and weakest state with direct labels
@@ -979,12 +1030,12 @@
         d3.select("#zoom-reset").classed("on", zk > 1.01);
       });
     svg.call(zoom).on("dblclick.zoom", null);
-    d3.select("#zoom-in").on("click", () => svg.transition().duration(300).call(zoom.scaleBy, 1.6));
-    d3.select("#zoom-out").on("click", () => svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6));
-    d3.select("#zoom-reset").on("click", () => svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity));
+    d3.select("#zoom-in").on("click", () => mode3d ? map3d.dolly(1 / 1.25) : svg.transition().duration(300).call(zoom.scaleBy, 1.6));
+    d3.select("#zoom-out").on("click", () => mode3d ? map3d.dolly(1.25) : svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6));
+    d3.select("#zoom-reset").on("click", () => mode3d ? map3d.reset(true) : svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity));
     // whenever the reader scrolls away from this screen, put the map back in the middle at default zoom
     if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => {
-      if (e.intersectionRatio < 0.12) svg.interrupt().call(zoom.transform, d3.zoomIdentity);
+      if (e.intersectionRatio < 0.12) { svg.interrupt().call(zoom.transform, d3.zoomIdentity); if (map3d) map3d.reset(false); }
     }), { threshold: [0, 0.12, 0.5] }).observe(document.getElementById("map"));
     // a click on a state that is not selected zooms nothing; double-click zooms to the point
     svg.on("dblclick", e => { const [x, y] = d3.pointer(e); svg.transition().duration(350).call(zoom.scaleBy, 1.8, [x, y]); });
@@ -993,6 +1044,27 @@
     d3.select("#map-legend").html(
       `<div class="leg-scale" style="background:linear-gradient(to right, #b3402a 0%, #eef0ef 50%, #0f7a6c 100%)"></div>` +
       `<div class="leg-labels"><span>${signed0(-M)}%</span><span>no change</span><span>+${M}%</span></div>`);
+
+    /* --- 2D map / 3D prism map toggle --- */
+    const mapSec = d3.select("#map"), zoomHint = d3.select(".zoomctl span");
+    const hint2d = zoomHint.html(), note3d = d3.select(".map-key").append("p").attr("class", "leg3d").attr("hidden", true)
+      .text("Each column rises from its state. Height is the postings index, and the ruler reads it. The pale plane is the February 2020 level: teal above it, rust below. Double-click for a top-down view.");
+    function setView3d(on) {
+      if (on && !map3d) {
+        map3d = typeof window.createMap3D === "function" ? window.createMap3D({
+          container: document.getElementById("map3d"), statesFC, proj, path, MW, MH, byFips, byAbbr, valueAt, getDi: () => di, color, selected, colorMap,
+          toggleState: a => toggleState(a), stateTip, showTip, hideTip
+        }) : null;
+        if (!map3d) { d3.select("#map-lead").text("The 3D view needs WebGL, which this browser could not start. The flat map still works."); return; }
+      }
+      mode3d = on;
+      d3.select("#view-2d").attr("aria-pressed", !on); d3.select("#view-3d").attr("aria-pressed", on);
+      mapSec.classed("v3d", on); note3d.attr("hidden", on ? null : true);
+      zoomHint.html(on ? "Drag to rotate<br>Ctrl + scroll" : hint2d);
+      if (on) { hideTip(); map3d.show(); map3d.update(); } else if (map3d) map3d.hide();
+    }
+    d3.select("#view-2d").on("click", () => setView3d(false));
+    d3.select("#view-3d").on("click", () => setView3d(true));
 
     /* --- linked trend chart --- */
     const tsvg = d3.select("#trend-svg");
@@ -1097,27 +1169,49 @@
     const setSel = list => { selected.length = 0; list.forEach(a => selected.push(a)); assignColors(); renderAll(); };
     d3.select("#qp-top").on("click", () => setSel(ranked.slice(0, 3).map(d => d.abbr)));
     d3.select("#qp-bot").on("click", () => setSel(ranked.slice(-3).map(d => d.abbr)));
-    let timer = null;
+    /* --- playback: slow by default, adjustable, and it eases down around the low point and the peak --- */
+    const last = dates.length - 1;
+    const trough = d3.leastIndex(national.slice(0, 80), v => v ?? Infinity);          // national low point, within the first 80 weeks
+    const peakAt = d3.leastIndex(national, v => v == null ? Infinity : -v);          // national peak
+    const MILES = [trough, peakAt];
+    const BASE_MS = 20000;                                                           // one full pass at 1x speed
+    let speed = 1, timer = null;
     const playBtn = d3.select("#date-play");
     const stopPlay = () => { if (timer) { timer.stop(); timer = null; } playBtn.text("▶"); };
+    function showDate() { renderMap(); renderLegendList(); updateSlider(); marker.attr("x1", tx(dates[di])).attr("x2", tx(dates[di])); updateNote(); }
+    function updateNote() {
+      const near = i => Math.abs(di - i) <= 8, pct = v => Math.round(v);
+      const note = near(trough) ? `Low point (${dateFmt(dates[trough])}): national postings fell to ${pct(national[trough])}% of their February 2020 level.`
+        : near(peakAt) ? `Peak (${dateFmt(dates[peakAt])}): national postings hit ${pct(national[peakAt])}, ${pct(national[peakAt] - 100)}% above February 2020.`
+        : di === last ? `Latest (${dateFmt(dates[last])}): national postings are ${signed0(national[last] - 100)}% against February 2020.` : "";
+      d3.select("#date-note").text(note);
+    }
     playBtn.on("click", () => {
       if (timer) { stopPlay(); return; }
-      if (di >= dates.length - 1) di = 0;
+      if (di >= last) di = 0;
       playBtn.text("❚❚");
-      const start = di, span = 7000 * (dates.length - 1 - start) / (dates.length - 1) + 800;
-      timer = d3.timer(now => {
-        const k = Math.min(1, now / span); di = Math.round(start + (dates.length - 1 - start) * k);
-        renderMap(); renderLegendList(); updateSlider(); marker.attr("x1", tx(dates[di])).attr("x2", tx(dates[di]));
-        if (k >= 1) stopPlay();
+      let pos = di, prev = null;
+      timer = d3.timer(() => {
+        const now = performance.now(), dt = prev == null ? 16 : Math.min(80, now - prev); prev = now;
+        const ease = MILES.some(m => Math.abs(pos - m) < 7) ? 0.5 : 1;            // slow down so the big moments are easy to see
+        pos = Math.min(last, pos + dt * last / BASE_MS * speed * ease);
+        const n = Math.round(pos);
+        if (n !== di) { di = n; showDate(); }
+        if (pos >= last) stopPlay();
       });
     });
+    d3.selectAll(".speed button").on("click", function () {
+      speed = +this.dataset.s; d3.selectAll(".speed button").attr("aria-pressed", function () { return +this.dataset.s === speed; });
+    });
+    const jump = i => { stopPlay(); di = i; showDate(); };
+    d3.select("#jump-low").on("click", () => jump(trough)); d3.select("#jump-peak").on("click", () => jump(peakAt)); d3.select("#jump-now").on("click", () => jump(last));
 
     const slider = d3.select("#date-slider").attr("max", dates.length - 1).attr("value", di);
     function updateSlider() {
       slider.property("value", di);
       d3.select("#date-label").text(dateFmt(dates[di]));
     }
-    slider.on("input", function () { stopPlay(); di = +this.value; renderMap(); renderLegendList(); marker.attr("x1", tx(dates[di])).attr("x2", tx(dates[di])); d3.select("#date-label").text(dateFmt(dates[di])); });
+    slider.on("input", function () { stopPlay(); di = +this.value; renderMap(); renderLegendList(); marker.attr("x1", tx(dates[di])).attr("x2", tx(dates[di])); d3.select("#date-label").text(dateFmt(dates[di])); updateNote(); });
 
     // lead copy, computed from the data
     const ranked = [...D.states].sort((a, b) => d3.descending(a.change_vs_feb2020_pct, b.change_vs_feb2020_pct));

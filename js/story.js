@@ -105,12 +105,28 @@
   function buildZones() {
     if (!series) return;
     zones.forEach((el, k) => {
+      if (el._live) { el._live.stop(); el._live = null; }
       el.querySelectorAll("svg, a.pill").forEach(n => n.remove());
       const si = screens.indexOf(el.closest(".screen")), w = el.clientWidth, h = el.clientHeight, last = si === N - 1, style = STYLES[k % STYLES.length];
       const src = SRC[k % SRC.length];
       const sample = name => (series.get(name) || series.get("All US postings") || []).map(d => d.postings_index).filter((_, i) => i % 4 === 0);
       const rows = sample(src);
       if (rows.length < 3 || !w) return;
+      const makePill = xePill => {
+        const a = document.createElement("a");
+        a.className = "pill"; a.href = last ? "#hook" : "#" + screens[si + 1].id;
+        a.style.left = (xePill - 8) + "px";
+        a.innerHTML = last ? "Back to the top ↑" : `Next: ${el.dataset.label} ↓`;
+        a.addEventListener("click", e => { e.preventDefault(); window.goScreen(last ? 0 : si + 1); });
+        el.appendChild(a);
+        return a;
+      };
+      // The intro ends with a live-style market chart instead of the squiggle (wide screens only).
+      if (k === 0 && w >= 720) {
+        el._p = null; el._f = null;
+        buildLive(el, makePill(w * 0.86), series.get("All US postings"));
+        return;
+      }
       const x0 = w * 0.42, xe = w * 0.86, y = d3.scaleLinear(d3.extent(rows), [h * 0.74, h * 0.34]);
       const X = i => x0 + (xe - x0) * (i / (rows.length - 1));
       const pts = rows.map((v, i) => [X(i), y(v)]);
@@ -148,16 +164,128 @@
       const L = p.node().getTotalLength();
       p.attr("stroke-dasharray", L).attr("stroke-dashoffset", L);
       el._p = p; el._L = L; el._f = fill;
-      const a = document.createElement("a");
-      a.className = "pill"; a.href = last ? "#hook" : "#" + screens[si + 1].id;
-      a.style.left = (xe - 8) + "px";
-      a.innerHTML = last ? "Back to the top ↑" : `Next: ${el.dataset.label} ↓`;
-      a.addEventListener("click", e => { e.preventDefault(); window.goScreen(last ? 0 : si + 1); });
-      el.appendChild(a);
+      makePill(xe);
     });
     document.querySelectorAll(".stub").forEach(s => { s.style.left = (document.documentElement.clientWidth * 0.86) + "px"; });
     reveal(cur); updateGlow();
   }
+  /* ---------- live-style market chart at the bottom of the intro ----------
+   * Replays the real national postings index (Indeed, all U.S. postings, Feb 2020 = 100) week by
+   * week. A 110-week window slides across the history and the vertical scale re-fits to what is
+   * on screen, so small week-to-week moves read as spikes (the 100 baseline is always in view). A pulsing
+   * dot rides the newest week. Drag the chart, or scroll sideways on a trackpad, to scrub through
+   * time; autoplay pauses while you do and resumes after 5 seconds. At the end it holds on the
+   * latest week, then starts over. The data is not live; it is the series used elsewhere. */
+  function buildLive(el, pill, rowsAll) {
+    const pts = (rowsAll || []).filter(d => d.date && d.postings_index != null).sort((a, b) => a.date - b.date);
+    const NP = pts.length, WIN = 110;
+    if (NP < WIN + 2) return;
+    const w = el.clientWidth, h = el.clientHeight;
+    const xR = w - 150, x0 = 0;                          // spans the whole width; the pill sits on top of the line
+    const yTop = -66, yBot = 12;                      // data band: stays above the Next pill, below the stat cards
+    const vs = pts.map(d => d.postings_index), dx = (xR - x0) / (WIN - 1);
+    const y = d3.scaleLinear().range([yBot, yTop]);
+    const val = f => { const i = Math.floor(f), j = Math.min(NP - 1, i + 1); return vs[i] + (vs[j] - vs[i]) * (f - i); };
+    const fmtDate = d3.timeFormat("%b %-d, %Y");
+    const svg = d3.select(el).insert("svg", ":first-child").attr("aria-hidden", "true");
+    const defs = svg.append("defs"), id = "lv" + Math.random().toString(36).slice(2, 7);
+    const clipA = defs.append("clipPath").attr("id", id + "a").append("rect").attr("x", x0 - 2).attr("width", xR - x0 + 4);
+    const clipB = defs.append("clipPath").attr("id", id + "b").append("rect").attr("x", x0 - 2).attr("width", xR - x0 + 4);
+    // line color follows the baseline: teal above 100, rust below; the left edge fades out
+    const sg = defs.append("linearGradient").attr("id", id + "s").attr("gradientUnits", "userSpaceOnUse").attr("x1", 0).attr("x2", 0).attr("y1", yTop).attr("y2", yBot);
+    const stopA = sg.append("stop").attr("stop-color", UP), stopB = sg.append("stop").attr("stop-color", DN);
+    const fg = defs.append("linearGradient").attr("id", id + "f");
+    fg.append("stop").attr("offset", 0).attr("stop-color", "#fff").attr("stop-opacity", 0);
+    fg.append("stop").attr("offset", .12).attr("stop-color", "#fff").attr("stop-opacity", 1);
+    const mk = defs.append("mask").attr("id", id + "m").attr("maskUnits", "userSpaceOnUse").attr("x", 0).attr("y", yTop - 70).attr("width", w).attr("height", h + 140);
+    mk.append("rect").attr("x", 0).attr("y", yTop - 70).attr("width", w).attr("height", h + 140).attr("fill", `url(#${id}f)`);
+    // transparent drag surface (below the Next pill)
+    const hit = svg.append("rect").attr("x", 0).attr("y", yTop - 16).attr("width", w).attr("height", h - yTop + 16)
+      .attr("fill", "transparent").style("pointer-events", "all").style("cursor", "grab").style("touch-action", "pan-y");
+    const g = svg.append("g").attr("mask", `url(#${id}m)`).style("pointer-events", "none");
+    svg.append("text").attr("x", 28).attr("y", yTop - 12).attr("class", "lv-cap").style("pointer-events", "none").text("U.S. job posting monitor");
+    const baseLab = svg.append("text").attr("x", 28).attr("class", "lv-base").style("pointer-events", "none").text("100 = Feb 2020");
+    const baseline = g.append("line").attr("x1", x0).attr("x2", xR).attr("class", "lv-baseline");
+    const up = g.append("path").attr("clip-path", `url(#${id}a)`).attr("fill", UP).attr("opacity", .16);
+    const dn = g.append("path").attr("clip-path", `url(#${id}b)`).attr("fill", DN).attr("opacity", .18);
+    const line = g.append("path").attr("class", "lv-line").style("stroke", `url(#${id}s)`);
+    const ring = g.append("circle").attr("class", "live-ring").attr("r", 5);
+    const dot = g.append("circle").attr("r", 5);
+    const lab = g.append("text").attr("class", "lv-val").attr("text-anchor", "start");
+    const dat = g.append("text").attr("class", "lv-date").attr("text-anchor", "start");
+
+    let lo = 95, hi = 130;                              // current vertical range, eased toward the window's range
+    function fit(head, dt) {
+      const i0 = Math.max(0, Math.floor(head - (WIN - 1))), i1 = Math.min(NP - 1, Math.ceil(head));
+      let mn = 100, mx = 100;
+      for (let i = i0; i <= i1; i++) { if (vs[i] < mn) mn = vs[i]; if (vs[i] > mx) mx = vs[i]; }
+      const pad = Math.max(1.5, (mx - mn) * 0.1), tl = mn - pad, th = mx + pad;
+      const k = dt == null ? 1 : 1 - Math.exp(-dt / 260);
+      lo += (tl - lo) * k; hi += (th - hi) * k;
+      y.domain([lo, hi]);
+    }
+    function draw(head) {                              // head = fractional index of the newest week shown
+      const y100raw = y(100), y100 = Math.max(yTop, Math.min(yBot, y100raw)), showBase = y100raw >= yTop && y100raw <= yBot + 2;
+      const i0 = head - (WIN - 1), data = [[x0, val(Math.max(0, i0))]];
+      for (let i = Math.ceil(i0 + 1e-9); i < head; i++) if (i > i0 && i >= 0) data.push([xR - (head - i) * dx, vs[i]]);
+      data.push([xR, val(head)]);
+      const xy = data.map(q => [q[0], y(q[1])]);
+      line.attr("d", d3.line()(xy));
+      const area = d3.area().x(q => q[0]).y0(y100).y1(q => q[1])(xy);
+      up.attr("d", area); dn.attr("d", area);
+      clipA.attr("y", yTop - 80).attr("height", y100 - (yTop - 80));
+      clipB.attr("y", y100).attr("height", h + 80);
+      const cut = Math.max(0, Math.min(1, (y100 - yTop) / (yBot - yTop)));
+      stopA.attr("offset", cut); stopB.attr("offset", cut);
+      baseline.attr("y1", y100).attr("y2", y100).attr("opacity", showBase ? 1 : 0);
+      baseLab.attr("y", Math.min(yBot + 10, y100 + 14)).attr("opacity", showBase ? 1 : 0);
+      const v = val(head), wk = v - val(Math.max(0, head - 4)), col = v >= 100 ? UP : DN, ly = y(v);
+      ring.attr("cx", xR).attr("cy", ly).style("stroke", col);
+      dot.attr("cx", xR).attr("cy", ly).attr("fill", col);
+      // value and date sit to the right of the dot, where the line never goes
+      lab.attr("x", xR + 18).attr("y", ly + 3).style("fill", col).text(`${v.toFixed(1)} ${wk >= 0 ? "▲" : "▼"}`);
+      dat.attr("x", xR + 18).attr("y", ly + 18).text(fmtDate(pts[Math.min(NP - 1, Math.round(head))].date));
+    }
+
+    const DUR = 80000, HOLD = 6000, FADE = 500, FIRST = WIN - 1, LAST = NP - 1;
+    let head = FIRST, hold = 0, sinceReset = FADE, prev = null, timer = null, dragging = false, lastUser = -1e9;
+    const reduce = reduceMotionLive();
+    const nudge = nh => { head = Math.max(FIRST, Math.min(LAST, nh)); lastUser = performance.now(); hold = 0; if (reduce) { fit(head); draw(head); } };
+    function frame(now) {
+      const dt = prev == null ? 16 : Math.min(100, now - prev); prev = now;
+      if (!dragging && now - lastUser > 5000) {
+        if (head >= LAST) { hold += dt; if (hold > HOLD) { head = FIRST; hold = 0; sinceReset = 0; } }
+        else head = Math.min(LAST, head + dt * (LAST - FIRST) / DUR);
+      }
+      sinceReset += dt;
+      const fade = head >= LAST && hold > HOLD - FADE ? (HOLD - hold) / FADE : sinceReset < FADE ? sinceReset / FADE : 1;
+      g.attr("opacity", fade);
+      fit(head, dt); draw(head);
+    }
+    // scrub: drag the chart, or scroll sideways
+    let sx = 0, sh = 0;
+    hit.on("pointerdown", e => { dragging = true; sx = e.clientX; sh = head; hit.style("cursor", "grabbing"); hit.node().setPointerCapture(e.pointerId); });
+    hit.on("pointermove", e => { if (dragging) nudge(sh - (e.clientX - sx) / dx); });
+    const endDrag = () => { dragging = false; lastUser = performance.now(); hit.style("cursor", "grab"); };
+    hit.on("pointerup", endDrag).on("pointercancel", endDrag);
+    hit.node().addEventListener("wheel", e => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); nudge(head + e.deltaX / dx); }
+    }, { passive: false });
+
+    fit(head); draw(head);
+    if (reduce) { head = LAST; fit(head); draw(head); }
+    else {
+      timer = d3.timer(() => frame(performance.now()));
+      timer.stop(); prev = null;
+      const io = new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) { prev = null; timer.restart(() => frame(performance.now())); } else { timer.stop(); prev = null; }
+      }, { threshold: 0.05 });
+      io.observe(el);
+      el._live = { stop() { timer.stop(); io.disconnect(); } };
+    }
+    if (!el._live) el._live = { stop() {} };
+  }
+  function reduceMotionLive() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
   // the line draws itself when its screen comes into view
   function reveal(i) {
     zones.forEach(z => {
